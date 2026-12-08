@@ -249,7 +249,7 @@ export const SitePage = memo(function SitePage(props: Props) {
         </div>
         <Aquarela arquivo="rodape.webp" className="mx-auto mt-16 block w-full max-w-6xl" />
       </footer>
-      {site.playlistUrl && <Playlist link={site.playlistUrl} />}
+      {site.musicas.length > 0 && <Playlist musicas={site.musicas} />}
     </main>
   );
 });

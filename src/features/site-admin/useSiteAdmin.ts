@@ -8,10 +8,10 @@ export interface SitePainel {
     fotoCapaArquivoId: number | null;
     capaUrl: string | null;
     listasPresentes: { titulo: string; url: string }[];
-    playlistUrl: string;
     dressCode: string; paleta: string[]; rsvpPrazo: string; mensagemConvite: string; mensagemLembrete: string };
   historia: { id: number; data: string; titulo: string; texto: string; fotoArquivoId: number | null; fotoUrl: string | null }[];
   galeria: { id: number; arquivoId: number; fotoUrl: string; legenda: string }[];
+  musicas: { id: number; arquivoId: number; titulo: string; url: string }[];
   faq: { id: number; pergunta: string; resposta: string }[];
 }
 
@@ -40,7 +40,7 @@ export const useAtualizarLocal = () =>
 export const useAtualizarConfig = () =>
   useEditarSite((dados: Record<string, unknown>) => api.put<SitePainel>('/painel/site/config', dados));
 
-type Recurso = 'historia' | 'galeria' | 'faq';
+export type Recurso = 'historia' | 'galeria' | 'faq' | 'musicas';
 
 export const useCriarItem = (r: Recurso) => useEditarSite((dados: object) => api.post<SitePainel>(`/painel/site/${r}`, dados));
 export const useAtualizarItem = (r: Recurso) =>

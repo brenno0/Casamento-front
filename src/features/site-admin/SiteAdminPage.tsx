@@ -4,7 +4,6 @@ import { formatDataCurta } from '../../lib/date';
 import { montarTexto } from '../../lib/whatsapp';
 import { inputClass } from '../fornecedores/FornecedoresPage';
 import { LABEL_LOCAL } from '../site/useSite';
-import { urlPlayer } from '../site/playlist';
 import {
   moverNaLista,
   useAtualizarConfig,
@@ -14,6 +13,7 @@ import {
   useExcluirItem,
   useOrdenar,
   useSitePainel,
+  type Recurso,
   type SitePainel,
 } from './useSiteAdmin';
 import { IconePainel } from '../painel/IconePainel';
@@ -77,7 +77,7 @@ export function SiteAdminPage({ extras }: { extras?: { label: string; conteudo: 
         {data && aba === 'historia' && <Historia s={data} />}
         {data && aba === 'dress' && <DressCode key={JSON.stringify(data.config)} s={data} />}
         {data && aba === 'presentes' && <ListasPresentes key={JSON.stringify(data.config.listasPresentes)} s={data} />}
-        {data && aba === 'musica' && <Musica key={data.config.playlistUrl} s={data} />}
+        {data && aba === 'musica' && <Musicas s={data} />}
         {data && aba === 'galeria' && <Galeria s={data} />}
         {data && aba === 'faq' && <Faq s={data} />}
         {data && aba === 'mensagens' && <Mensagens key={data.config.mensagemConvite + data.config.mensagemLembrete} s={data} />}
@@ -172,7 +172,7 @@ function LocalForm({ l }: { l: SitePainel['locais'][number] }) {
   );
 }
 
-function BotoesOrdem({ ids, i, recurso }: { ids: number[]; i: number; recurso: 'historia' | 'galeria' | 'faq' }) {
+function BotoesOrdem({ ids, i, recurso }: { ids: number[]; i: number; recurso: Recurso }) {
   const ordenar = useOrdenar(recurso);
   return (
     <span className="flex gap-1">
@@ -422,44 +422,40 @@ function ListasPresentes({ s }: { s: SitePainel }) {
   );
 }
 
-function Musica({ s }: { s: SitePainel }) {
-  const salvar = useAtualizarConfig();
-  const [link, setLink] = useState(s.config.playlistUrl);
-  const valido = !link.trim() || urlPlayer(link.trim()) !== null;
+function Musicas({ s }: { s: SitePainel }) {
+  const criar = useCriarItem('musicas');
+  const excluir = useExcluirItem('musicas');
+  const atualizar = useAtualizarItem('musicas');
+  const ids = s.musicas.map((m) => m.id);
   return (
-    <form
-      aria-label="Música"
-      onSubmit={(e) => {
-        e.preventDefault();
-        if (valido) salvar.mutate({ playlistUrl: link.trim() });
-      }}
-      className="space-y-4 cartao-painel"
-    >
+    <div className="space-y-4">
       <p className="text-sm text-grafite-suave">
-        Cole o link de uma playlist do Spotify ou do YouTube. O site mostra um botão de música no canto da tela. Vazio, o botão some.
+        Envie as músicas em MP3 (até 15 MB cada). O site mostra um player no canto da tela e toca na ordem abaixo. Sem músicas, o player some.
       </p>
-      <label className="block">
-        <span className="rotulo">Link da playlist</span>
-        <input
-          type="url"
-          placeholder="https://open.spotify.com/playlist/…"
-          value={link}
-          onChange={(e) => {
-            salvar.reset();
-            setLink(e.target.value);
-          }}
-          className={inputClass}
-        />
-      </label>
-      {!valido && <Erro mostrar texto="Use um link de playlist, álbum ou música do Spotify ou do YouTube." />}
-      <Erro mostrar={salvar.isError} />
-      <div className="flex items-center gap-3">
-        <button type="submit" disabled={!valido || salvar.isPending} className="acao">
-          Salvar
-        </button>
-        {salvar.isSuccess && <span role="status">Salvo.</span>}
-      </div>
-    </form>
+      <FileUpload label="Adicionar música (MP3)" accept="audio/mpeg,.mp3" onEnviado={(a) => criar.mutate({ arquivoId: a.id })} />
+      <Erro mostrar={criar.isError} texto="Não foi possível adicionar a música. Ela precisa ser MP3." />
+      <ol className="space-y-2">
+        {s.musicas.map((m, i) => (
+          <li key={m.id} className="cartao-painel flex flex-wrap items-center gap-3 p-3">
+            <input
+              aria-label="Nome da música"
+              defaultValue={m.titulo}
+              maxLength={120}
+              onBlur={(e) => {
+                const titulo = e.target.value.trim();
+                if (titulo && titulo !== m.titulo) atualizar.mutate({ id: m.id, titulo });
+              }}
+              className={`${inputClass} min-w-48 flex-1`}
+            />
+            <audio controls preload="none" src={m.url} className="h-10" />
+            <BotoesOrdem ids={ids} i={i} recurso="musicas" />
+            <button type="button" onClick={() => excluir.mutate(m.id)} className="text-sm acao-perigo">
+              Remover
+            </button>
+          </li>
+        ))}
+      </ol>
+    </div>
   );
 }
 

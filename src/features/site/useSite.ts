@@ -30,8 +30,8 @@ interface SiteBase {
   comoChegar: LocalMapa[];
   /** Listas de presentes externas (ex.: iCasei). */
   listasPresentes: { titulo: string; url: string }[];
-  /** Spotify ou YouTube; vazio = sem player. */
-  playlistUrl: string;
+  /** Playlist em MP3; vazia = sem player. */
+  musicas: { id: number; titulo: string; url: string }[];
   historia: { id: number; data: string; titulo: string; texto: string; fotoUrl: string | null }[];
   dressCode: { texto: string; paleta: string[] };
   galeria: { id: number; fotoUrl: string; legenda: string }[];
