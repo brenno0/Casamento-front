@@ -4,6 +4,7 @@ import { formatDataCurta } from '../../lib/date';
 import { montarTexto } from '../../lib/whatsapp';
 import { inputClass } from '../fornecedores/FornecedoresPage';
 import { LABEL_LOCAL } from '../site/useSite';
+import { urlPlayer } from '../site/playlist';
 import {
   moverNaLista,
   useAtualizarConfig,
@@ -18,7 +19,7 @@ import {
 import { IconePainel } from '../painel/IconePainel';
 import { Esqueleto } from '../painel/Esqueleto';
 
-type Aba = 'locais' | 'capa' | 'historia' | 'dress' | 'presentes' | 'galeria' | 'faq' | 'mensagens' | 'extras';
+type Aba = 'locais' | 'capa' | 'historia' | 'dress' | 'presentes' | 'musica' | 'galeria' | 'faq' | 'mensagens' | 'extras';
 
 const ABAS: [Aba, string][] = [
   ['locais', 'Locais'],
@@ -26,6 +27,7 @@ const ABAS: [Aba, string][] = [
   ['historia', 'Nossa história'],
   ['dress', 'Dress code e RSVP'],
   ['presentes', 'Lista de presentes'],
+  ['musica', 'Música'],
   ['galeria', 'Galeria'],
   ['faq', 'FAQ'],
   ['mensagens', 'Mensagens WhatsApp'],
@@ -75,6 +77,7 @@ export function SiteAdminPage({ extras }: { extras?: { label: string; conteudo: 
         {data && aba === 'historia' && <Historia s={data} />}
         {data && aba === 'dress' && <DressCode key={JSON.stringify(data.config)} s={data} />}
         {data && aba === 'presentes' && <ListasPresentes key={JSON.stringify(data.config.listasPresentes)} s={data} />}
+        {data && aba === 'musica' && <Musica key={data.config.playlistUrl} s={data} />}
         {data && aba === 'galeria' && <Galeria s={data} />}
         {data && aba === 'faq' && <Faq s={data} />}
         {data && aba === 'mensagens' && <Mensagens key={data.config.mensagemConvite + data.config.mensagemLembrete} s={data} />}
@@ -408,6 +411,47 @@ function ListasPresentes({ s }: { s: SitePainel }) {
         </button>
       )}
       {!valido && <Erro mostrar texto="Cada lista precisa de texto e de um link começando com https://." />}
+      <Erro mostrar={salvar.isError} />
+      <div className="flex items-center gap-3">
+        <button type="submit" disabled={!valido || salvar.isPending} className="acao">
+          Salvar
+        </button>
+        {salvar.isSuccess && <span role="status">Salvo.</span>}
+      </div>
+    </form>
+  );
+}
+
+function Musica({ s }: { s: SitePainel }) {
+  const salvar = useAtualizarConfig();
+  const [link, setLink] = useState(s.config.playlistUrl);
+  const valido = !link.trim() || urlPlayer(link.trim()) !== null;
+  return (
+    <form
+      aria-label="Música"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (valido) salvar.mutate({ playlistUrl: link.trim() });
+      }}
+      className="space-y-4 cartao-painel"
+    >
+      <p className="text-sm text-grafite-suave">
+        Cole o link de uma playlist do Spotify ou do YouTube. O site mostra um botão de música no canto da tela. Vazio, o botão some.
+      </p>
+      <label className="block">
+        <span className="rotulo">Link da playlist</span>
+        <input
+          type="url"
+          placeholder="https://open.spotify.com/playlist/…"
+          value={link}
+          onChange={(e) => {
+            salvar.reset();
+            setLink(e.target.value);
+          }}
+          className={inputClass}
+        />
+      </label>
+      {!valido && <Erro mostrar texto="Use um link de playlist, álbum ou música do Spotify ou do YouTube." />}
       <Erro mostrar={salvar.isError} />
       <div className="flex items-center gap-3">
         <button type="submit" disabled={!valido || salvar.isPending} className="acao">

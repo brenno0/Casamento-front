@@ -16,6 +16,7 @@ function conv(id: number, grupoId: number, nome: string, extra: Partial<Convidad
     acompanhanteNome: null,
     festa: true,
     rsvp: 'sem_resposta',
+    rsvpFesta: 'sem_resposta',
     rsvpEm: null,
     ...extra,
   };

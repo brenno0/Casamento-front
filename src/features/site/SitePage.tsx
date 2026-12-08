@@ -1,4 +1,5 @@
 import { memo, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Playlist } from './Playlist';
 import { formatDataCurta, formatDataExtenso } from '../../lib/date';
 import { useAnimacoesSite } from './animacoes';
 import { aquarela, IGREJA_AQUARELA } from './conteudo';
@@ -248,6 +249,7 @@ export const SitePage = memo(function SitePage(props: Props) {
         </div>
         <Aquarela arquivo="rodape.webp" className="mx-auto mt-16 block w-full max-w-6xl" />
       </footer>
+      {site.playlistUrl && <Playlist link={site.playlistUrl} />}
     </main>
   );
 });

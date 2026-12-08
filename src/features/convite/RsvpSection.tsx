@@ -3,11 +3,15 @@ import { useState, type FormEvent } from 'react';
 import { api, ApiError } from '../../lib/api';
 import { formatDataExtenso } from '../../lib/date';
 
+type Resposta = 'sem_resposta' | 'vai' | 'nao_vai';
+
 interface Pessoa {
   id: number;
   nome: string;
   tipo: 'adulto' | 'crianca';
-  rsvp: 'sem_resposta' | 'vai' | 'nao_vai';
+  rsvp: Resposta;
+  festa: boolean;
+  rsvpFesta: Resposta;
   acompanhantePermitido: boolean;
   acompanhanteNome: string | null;
 }
@@ -21,7 +25,13 @@ export interface RsvpGrupo {
 
 const rsvpQueryKey = (token: string) => ['convite', token, 'rsvp'] as const;
 
-type Escolha = { rsvp: 'vai' | 'nao_vai' | ''; acompanhante: string };
+type Opcao = 'vai' | 'nao_vai' | '';
+type Escolha = { rsvp: Opcao; rsvpFesta: Opcao; acompanhante: string };
+
+const opcao = (r: Resposta): Opcao => (r === 'sem_resposta' ? '' : r);
+const textoResposta = (r: Resposta) => (r === 'vai' ? 'vai' : r === 'nao_vai' ? 'não vai' : 'sem resposta');
+/** Festa só se pergunta a quem foi convidado e vai à cerimônia. */
+const perguntaFesta = (c: Pessoa, esc: Escolha) => c.festa && esc.rsvp === 'vai';
 
 export function RsvpSection({ token }: { token: string }) {
   const { data, isPending, isError } = useQuery({
@@ -43,7 +53,7 @@ function Formulario({ token, dados }: { token: string; dados: RsvpGrupo }) {
   const queryClient = useQueryClient();
   const [escolhas, setEscolhas] = useState<Record<number, Escolha>>(() =>
     Object.fromEntries(
-      dados.convidados.map((c) => [c.id, { rsvp: c.rsvp === 'sem_resposta' ? '' : c.rsvp, acompanhante: c.acompanhanteNome ?? '' }]),
+      dados.convidados.map((c) => [c.id, { rsvp: opcao(c.rsvp), rsvpFesta: opcao(c.rsvpFesta), acompanhante: c.acompanhanteNome ?? '' }]),
     ),
   );
   const [enviado, setEnviado] = useState(false);
@@ -54,7 +64,10 @@ function Formulario({ token, dados }: { token: string; dados: RsvpGrupo }) {
       queryClient.setQueryData(rsvpQueryKey(token), novo);
     },
   });
-  const todos = dados.convidados.every((c) => escolhas[c.id]?.rsvp);
+  const todos = dados.convidados.every((c) => {
+    const esc = escolhas[c.id]!;
+    return esc.rsvp && (!perguntaFesta(c, esc) || esc.rsvpFesta);
+  });
 
   function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -65,6 +78,7 @@ function Formulario({ token, dados }: { token: string; dados: RsvpGrupo }) {
         return {
           convidadoId: c.id,
           rsvp: esc.rsvp,
+          ...(perguntaFesta(c, esc) ? { rsvpFesta: esc.rsvpFesta } : {}),
           ...(c.acompanhantePermitido && esc.rsvp === 'vai' ? { acompanhanteNome: esc.acompanhante.trim() || null } : {}),
         };
       }),
@@ -86,7 +100,8 @@ function Formulario({ token, dados }: { token: string; dados: RsvpGrupo }) {
         <ul className="mt-8 border-t border-folha-escuro">
           {dados.convidados.map((c) => (
             <li key={c.id} className="border-b border-folha-escuro py-4">
-              {c.nome}: {c.rsvp === 'vai' ? 'vai' : c.rsvp === 'nao_vai' ? 'não vai' : 'sem resposta'}
+              {c.nome}: {textoResposta(c.rsvp)}
+              {c.festa && c.rsvp === 'vai' && <> · festa: {textoResposta(c.rsvpFesta)}</>}
             </li>
           ))}
         </ul>
@@ -103,31 +118,14 @@ function Formulario({ token, dados }: { token: string; dados: RsvpGrupo }) {
           return (
             <fieldset key={c.id} className="border-b border-folha-escuro py-8">
               <legend className="float-left w-full font-caslon text-2xl text-verde">{c.nome}</legend>
-              <div className="clear-both grid grid-cols-2 gap-3 pt-5 sm:max-w-sm">
-                {(
-                  [
-                    ['vai', 'Vou'],
-                    ['nao_vai', 'Não vou'],
-                  ] as const
-                ).map(([v, label]) => (
-                  <label
-                    key={v}
-                    className={`flex min-h-12 cursor-pointer items-center justify-center rounded-botao border px-4 py-3 font-semibold transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-verde ${
-                      esc.rsvp === v ? 'border-verde bg-verde text-linho' : 'border-folha-escuro text-verde hover:border-verde'
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name={`rsvp-${c.id}`}
-                      value={v}
-                      checked={esc.rsvp === v}
-                      onChange={() => escolher(c.id, { rsvp: v })}
-                      className="sr-only"
-                    />
-                    {label}
-                  </label>
-                ))}
-              </div>
+              {c.festa && <p className="clear-both pt-5 text-sm font-medium text-verde-suave">Cerimônia</p>}
+              <Opcoes rotulo="Cerimônia" nome={`rsvp-${c.id}`} valor={esc.rsvp} onChange={(v) => escolher(c.id, { rsvp: v })} />
+              {perguntaFesta(c, esc) && (
+                <>
+                  <p className="pt-6 text-sm font-medium text-verde-suave">Festa</p>
+                  <Opcoes rotulo="Festa" nome={`rsvp-festa-${c.id}`} valor={esc.rsvpFesta} onChange={(v) => escolher(c.id, { rsvpFesta: v })} />
+                </>
+              )}
               {c.acompanhantePermitido && esc.rsvp === 'vai' && (
                 <label className="mt-6 block sm:max-w-sm">
                   <span className="text-sm font-medium text-verde-suave">Nome do seu acompanhante (opcional)</span>
@@ -154,8 +152,38 @@ function Formulario({ token, dados }: { token: string; dados: RsvpGrupo }) {
         <button type="submit" disabled={!todos || enviar.isPending} className="botao px-10">
           {enviar.isPending ? 'Enviando…' : 'Confirmar'}
         </button>
-        {!todos && <p className="text-sm text-verde-suave">Marque uma opção para cada pessoa.</p>}
+        {!todos && <p className="text-sm text-verde-suave">Responda por cada pessoa.</p>}
       </div>
     </form>
+  );
+}
+
+interface OpcoesProps {
+  rotulo: string;
+  nome: string;
+  valor: Opcao;
+  onChange: (v: 'vai' | 'nao_vai') => void;
+}
+
+function Opcoes({ rotulo, nome, valor, onChange }: OpcoesProps) {
+  return (
+    <div role="radiogroup" aria-label={rotulo} className="clear-both grid grid-cols-2 gap-3 pt-3 sm:max-w-sm">
+      {(
+        [
+          ['vai', 'Vou'],
+          ['nao_vai', 'Não vou'],
+        ] as const
+      ).map(([v, label]) => (
+        <label
+          key={v}
+          className={`flex min-h-12 cursor-pointer items-center justify-center rounded-botao border px-4 py-3 font-semibold transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-verde ${
+            valor === v ? 'border-verde bg-verde text-linho' : 'border-folha-escuro text-verde hover:border-verde'
+          }`}
+        >
+          <input type="radio" name={nome} value={v} checked={valor === v} onChange={() => onChange(v)} className="sr-only" />
+          {label}
+        </label>
+      ))}
+    </div>
   );
 }

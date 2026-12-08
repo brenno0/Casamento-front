@@ -9,8 +9,8 @@ function rsvpFake(extra: Partial<RsvpGrupo> = {}): RsvpGrupo {
     prazo: '2027-06-17',
     bloqueado: false,
     convidados: [
-      { id: 1, nome: 'Pai', tipo: 'adulto', rsvp: 'sem_resposta', acompanhantePermitido: false, acompanhanteNome: null },
-      { id: 2, nome: 'Tia', tipo: 'adulto', rsvp: 'sem_resposta', acompanhantePermitido: true, acompanhanteNome: null },
+      { id: 1, nome: 'Pai', tipo: 'adulto', rsvp: 'sem_resposta', festa: false, rsvpFesta: 'sem_resposta', acompanhantePermitido: false, acompanhanteNome: null },
+      { id: 2, nome: 'Tia', tipo: 'adulto', rsvp: 'sem_resposta', festa: false, rsvpFesta: 'sem_resposta', acompanhantePermitido: true, acompanhanteNome: null },
     ],
     ...extra,
   };
@@ -22,12 +22,12 @@ function apiRsvp(inicial = rsvpFake(), opts: { falharPut?: string } = {}) {
     if (path !== `/convite/${TOKEN_FAKE}/rsvp`) return undefined;
     if (method === 'GET') return json(estado);
     if (opts.falharPut) return erro(409, opts.falharPut);
-    const { respostas } = body as { respostas: { convidadoId: number; rsvp: 'vai' | 'nao_vai'; acompanhanteNome?: string | null }[] };
+    const { respostas } = body as { respostas: { convidadoId: number; rsvp: 'vai' | 'nao_vai'; rsvpFesta?: 'vai' | 'nao_vai'; acompanhanteNome?: string | null }[] };
     estado = {
       ...estado,
       convidados: estado.convidados.map((c) => {
         const r = respostas.find((x) => x.convidadoId === c.id)!;
-        return { ...c, rsvp: r.rsvp, acompanhanteNome: r.acompanhanteNome ?? null };
+        return { ...c, rsvp: r.rsvp, rsvpFesta: r.rsvpFesta ?? c.rsvpFesta, acompanhanteNome: r.acompanhanteNome ?? null };
       }),
     };
     return json(estado);
@@ -83,6 +83,27 @@ describe('convite', () => {
         { convidadoId: 2, rsvp: 'vai', acompanhanteNome: 'Beto' },
       ],
     });
+  });
+
+  it('convidado da festa responde a festa só depois de ir à cerimônia', async () => {
+    sessionStorage.setItem(`envelope-aberto:${TOKEN_FAKE}`, '1');
+    const [pai, tia] = rsvpFake().convidados;
+    const fetchMock = mockFetch({ rotas: apiRsvp(rsvpFake({ convidados: [{ ...pai!, festa: true }, tia!] })) });
+    renderRoute(`/c/${TOKEN_FAKE}`);
+    const form = await screen.findByRole('form', { name: 'Confirmar presença' });
+    const grupoPai = within(form).getByRole('group', { name: 'Pai' });
+    expect(within(grupoPai).queryByRole('radiogroup', { name: 'Festa' })).not.toBeInTheDocument();
+
+    fireEvent.click(within(within(grupoPai).getByRole('radiogroup', { name: 'Cerimônia' })).getByLabelText('Vou'));
+    fireEvent.click(within(within(form).getByRole('group', { name: 'Tia' })).getByLabelText('Não vou'));
+    const confirmar = within(form).getByRole('button', { name: 'Confirmar' });
+    expect(confirmar).toBeDisabled();
+    fireEvent.click(within(within(grupoPai).getByRole('radiogroup', { name: 'Festa' })).getByLabelText('Não vou'));
+    fireEvent.click(confirmar);
+
+    await within(form).findByText(/Sua resposta foi registrada/);
+    const put = fetchMock.mock.calls.find(([, i]) => i?.method === 'PUT');
+    expect(JSON.parse(String(put![1]!.body)).respostas[0]).toEqual({ convidadoId: 1, rsvp: 'vai', rsvpFesta: 'nao_vai' });
   });
 
   it('prazo encerrado mostra aviso somente leitura', async () => {

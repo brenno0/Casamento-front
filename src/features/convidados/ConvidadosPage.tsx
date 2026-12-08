@@ -7,6 +7,7 @@ import { CartaoLgpd } from './CartaoLgpd';
 import { Dialogo, FormGrupo, GrupoGaveta } from './GrupoGaveta';
 import { ApagarEmMassa } from './ApagarEmMassa';
 import { ImportarPlanilha } from './ImportarPlanilha';
+import { baixarCsvConvidados } from './exportarCsv';
 import { inputClass } from '../fornecedores/FornecedoresPage';
 import {
   LABEL_FUNCAO,
@@ -33,7 +34,7 @@ import { BotaoSegurar } from '../painel/BotaoSegurar';
 import { Esqueleto } from '../painel/Esqueleto';
 import { Vazio } from '../painel/Vazio';
 
-const SEM_FILTRO: Filtros = { lado: '', tipo: '', funcao: '', rsvp: '' };
+const SEM_FILTRO: Filtros = { lado: '', tipo: '', funcao: '', rsvp: '', festa: '' };
 
 type Modal =
   | { tipo: 'grupo'; grupoId?: number }
@@ -68,6 +69,14 @@ export function ConvidadosPage({ acoesGrupo }: { acoesGrupo?: AcoesGrupo } = {})
           <button type="button" onClick={() => setModal({ tipo: 'apagar' })} className="acao-discreta text-erro">
             Apagar em massa
           </button>
+          <button
+            type="button"
+            onClick={() => baixarCsvConvidados(visiveis)}
+            disabled={visiveis.length === 0}
+            className="acao-secundaria"
+          >
+            Exportar CSV
+          </button>
           <button type="button" onClick={() => setModal({ tipo: 'importar' })} className="acao-secundaria">
             Importar planilha
           </button>
@@ -84,7 +93,7 @@ export function ConvidadosPage({ acoesGrupo }: { acoesGrupo?: AcoesGrupo } = {})
 
       <ResumoCartoes />
 
-      <div className="mt-6 grid gap-3 sm:grid-cols-4 lg:grid-cols-[minmax(0,2fr)_repeat(4,minmax(0,1fr))]">
+      <div className="mt-6 grid gap-3 sm:grid-cols-4 lg:grid-cols-[minmax(0,2fr)_repeat(5,minmax(0,1fr))]">
         <label className="block sm:col-span-4 lg:col-span-1">
           <span className="rotulo">Buscar</span>
           <input type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Nome do grupo ou convidado" className={inputClass} />
@@ -93,6 +102,7 @@ export function ConvidadosPage({ acoesGrupo }: { acoesGrupo?: AcoesGrupo } = {})
         <Filtro label="Tipo" valor={filtros.tipo} opcoes={LABEL_TIPO} onChange={(v) => setFiltros({ ...filtros, tipo: v as Tipo | '' })} />
         <Filtro label="Função" valor={filtros.funcao} opcoes={LABEL_FUNCAO} onChange={(v) => setFiltros({ ...filtros, funcao: v as Funcao | '' })} />
         <Filtro label="RSVP" valor={filtros.rsvp} opcoes={LABEL_RSVP} onChange={(v) => setFiltros({ ...filtros, rsvp: v as Rsvp | '' })} />
+        <Filtro label="Festa" valor={filtros.festa} opcoes={LABEL_RSVP} onChange={(v) => setFiltros({ ...filtros, festa: v as Rsvp | '' })} />
       </div>
       <label className="mt-3 inline-flex items-center gap-2 text-sm">
         <input type="checkbox" checked={naoConfirmados} onChange={(e) => setNaoConfirmados(e.target.checked)} />
@@ -278,6 +288,7 @@ function CartaoGrupo({
                 {LABEL_RSVP[c.rsvp]}
                 {c.rsvpEm && ` · ${new Date(c.rsvpEm).toLocaleDateString('pt-BR')}`}
               </span>
+              {c.festa && c.rsvp === 'vai' && <span className={`selo ${COR_RSVP[c.rsvpFesta]}`}>Festa: {LABEL_RSVP[c.rsvpFesta]}</span>}
               {c.acompanhantePermitido && (
                 <span className="text-xs text-grafite-suave">+1{c.acompanhanteNome ? `: ${c.acompanhanteNome}` : ''}</span>
               )}

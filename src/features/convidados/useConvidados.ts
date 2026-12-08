@@ -31,6 +31,8 @@ export interface Convidado {
   /** Também convidado para a festa. */
   festa: boolean;
   rsvp: Rsvp;
+  /** Só tem sentido com `festa`. */
+  rsvpFesta: Rsvp;
   rsvpEm: string | null;
 }
 
@@ -58,7 +60,7 @@ export interface Resumo {
   festa: number;
 }
 
-export type DadosConvidado = Partial<Omit<Convidado, 'id' | 'rsvp' | 'rsvpEm'>> & { nome?: string };
+export type DadosConvidado = Partial<Omit<Convidado, 'id' | 'rsvp' | 'rsvpFesta' | 'rsvpEm'>> & { nome?: string };
 
 export const CONVIDADOS_QUERY_KEY = ['painel', 'convidados'] as const;
 export const GRUPOS_QUERY_KEY = [...CONVIDADOS_QUERY_KEY, 'grupos'] as const;
@@ -126,6 +128,7 @@ export interface Filtros {
   tipo: Tipo | '';
   funcao: Funcao | '';
   rsvp: Rsvp | '';
+  festa: Rsvp | '';
 }
 
 export function passaFiltros(c: Convidado, f: Filtros): boolean {
@@ -133,6 +136,7 @@ export function passaFiltros(c: Convidado, f: Filtros): boolean {
     (!f.lado || c.lado === f.lado) &&
     (!f.tipo || c.tipo === f.tipo) &&
     (!f.funcao || c.funcao === f.funcao) &&
-    (!f.rsvp || c.rsvp === f.rsvp)
+    (!f.rsvp || c.rsvp === f.rsvp) &&
+    (!f.festa || (c.festa && c.rsvpFesta === f.festa))
   );
 }
