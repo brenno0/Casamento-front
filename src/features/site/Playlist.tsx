@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { formatarTempo } from './tempo';
 
 interface Musica {
@@ -32,6 +32,32 @@ function BotaoPlayer({ icone, rotulo, onClick }: { icone: keyof typeof ICONES; r
         <path d={ICONES[icone]} />
       </svg>
     </button>
+  );
+}
+
+interface FaixaProps {
+  rotulo: string;
+  max: number;
+  passo: number;
+  valor: number;
+  onChange: (v: number) => void;
+  className: string;
+}
+
+function Faixa({ rotulo, max, passo, valor, onChange, className }: FaixaProps) {
+  const preenchido = max > 0 ? `${(valor / max) * 100}%` : '0%';
+  return (
+    <input
+      type="range"
+      aria-label={rotulo}
+      min={0}
+      max={max}
+      step={passo}
+      value={valor}
+      onChange={(e) => onChange(Number(e.target.value))}
+      style={{ '--preenchido': preenchido } as CSSProperties}
+      className={`faixa-player ${className}`}
+    />
   );
 }
 
@@ -100,7 +126,7 @@ export function Playlist({ musicas }: { musicas: Musica[] }) {
   return (
     <>
       {perguntar && <PerguntaMusica onResposta={responder} />}
-      <aside aria-label="Música" className="fixed bottom-4 left-4 z-30 w-[min(20rem,calc(100vw-2rem))] rounded-2xl bg-verde p-2 text-linho shadow-lg">
+      <aside aria-label="Música" className="fixed bottom-4 left-4 z-30 w-[min(22rem,calc(100vw-2rem))] rounded-2xl bg-verde px-2 pt-1 pb-2 text-linho shadow-lg">
         <audio
           ref={audio}
           src={musica.url}
@@ -114,48 +140,42 @@ export function Playlist({ musicas }: { musicas: Musica[] }) {
             ir(1);
           }}
         />
-        <div className="flex items-center gap-1">
+        <div className="flex items-center">
           {musicas.length > 1 && <BotaoPlayer icone="anterior" rotulo="Música anterior" onClick={() => ir(-1)} />}
           <BotaoPlayer icone={tocando ? 'pausar' : 'tocar'} rotulo={tocando ? 'Pausar' : 'Tocar'} onClick={tocando ? pausar : tocar} />
           {musicas.length > 1 && <BotaoPlayer icone="proxima" rotulo="Próxima música" onClick={() => ir(1)} />}
-          <span aria-live="polite" className="ml-1 min-w-0 flex-1 truncate text-sm">
+          <span aria-live="polite" className="mx-2 min-w-0 flex-1 truncate text-sm">
             {musica.titulo}
           </span>
           <BotaoPlayer icone={mudo ? 'mudo' : 'som'} rotulo={mudo ? 'Ligar o som' : 'Silenciar'} onClick={() => setMudo(!mudo)} />
+          {comVolume && (
+            <Faixa
+              rotulo="Volume"
+              max={1}
+              passo={0.05}
+              valor={mudo ? 0 : volume}
+              onChange={(v) => {
+                setVolume(v);
+                setMudo(false);
+              }}
+              className="mr-2 w-16"
+            />
+          )}
         </div>
-        <div className="flex items-center gap-2 px-2 pb-1 text-xs tabular-nums">
+        <div className="flex items-center gap-2 px-2 text-[0.6875rem] tabular-nums opacity-80">
           <span>{formatarTempo(tempo.agora)}</span>
-          <input
-            type="range"
-            aria-label="Posição da música"
-            min={0}
+          <Faixa
+            rotulo="Posição da música"
             max={tempo.total || 0}
-            step={1}
-            value={tempo.agora}
-            onChange={(e) => {
-              if (audio.current) audio.current.currentTime = Number(e.target.value);
+            passo={1}
+            valor={tempo.agora}
+            onChange={(v) => {
+              if (audio.current) audio.current.currentTime = v;
             }}
-            className="min-w-0 flex-1 accent-linho"
+            className="min-w-0 flex-1"
           />
           <span>{formatarTempo(tempo.total)}</span>
         </div>
-        {comVolume && (
-          <label className="flex items-center gap-2 px-2 pb-1 text-xs">
-            <span>Volume</span>
-            <input
-              type="range"
-              min={0}
-              max={1}
-              step={0.05}
-              value={mudo ? 0 : volume}
-              onChange={(e) => {
-                setVolume(Number(e.target.value));
-                setMudo(false);
-              }}
-              className="min-w-0 flex-1 accent-linho"
-            />
-          </label>
-        )}
       </aside>
     </>
   );

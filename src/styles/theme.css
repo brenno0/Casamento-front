@@ -166,6 +166,53 @@
     text-transform: uppercase;
   }
 
+  /* Barras do player de música: trilho fino, parte tocada cheia, bolinha só ao passar o mouse. */
+  .faixa-player {
+    appearance: none;
+    height: 1rem;
+    background: transparent;
+    cursor: pointer;
+  }
+  .faixa-player::-webkit-slider-runnable-track {
+    height: 3px;
+    border-radius: 9999px;
+    background: linear-gradient(to right, var(--color-linho) var(--preenchido, 0%), rgb(from var(--color-linho) r g b / 0.25) 0);
+  }
+  .faixa-player::-moz-range-track {
+    height: 3px;
+    border-radius: 9999px;
+    background: linear-gradient(to right, var(--color-linho) var(--preenchido, 0%), rgb(from var(--color-linho) r g b / 0.25) 0);
+  }
+  .faixa-player::-webkit-slider-thumb {
+    appearance: none;
+    margin-top: -4.5px;
+    width: 12px;
+    height: 12px;
+    border-radius: 9999px;
+    background: var(--color-linho);
+    opacity: 0;
+    transition: opacity 150ms;
+  }
+  .faixa-player::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    border: 0;
+    border-radius: 9999px;
+    background: var(--color-linho);
+    opacity: 0;
+    transition: opacity 150ms;
+  }
+  .faixa-player:is(:hover, :focus-visible)::-webkit-slider-thumb {
+    opacity: 1;
+  }
+  .faixa-player:is(:hover, :focus-visible)::-moz-range-thumb {
+    opacity: 1;
+  }
+  .faixa-player:focus-visible {
+    outline: 2px solid var(--color-linho);
+    outline-offset: 2px;
+  }
+
   .botao {
     @apply inline-flex min-h-12 items-center justify-center rounded-botao bg-verde px-7 py-3 font-semibold text-linho;
     transition:
