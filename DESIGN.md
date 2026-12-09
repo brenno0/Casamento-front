@@ -33,13 +33,18 @@ The private panel and its login drop the green for a light, romantic work tool: 
 
 Primary action is a graphite pill (`.acao`); colour stays in small tints on badges and bars.
 
-- Type: Inter at 15px and Instrument Serif in place of Caslon (`.painel` swaps `--font-sans` and `--font-display`); serif only for the page h1, dialog titles and the couple's names. KPI figures use `.numero` (sans 500, tight tracking) with the denominator greyed.
-- Frame: the sidebar sits on the mist; the page is a white sheet with a 20px radius. Nav items carry a 16px line icon (`IconePainel`), grouped under small uppercase labels; the active item is a raised white chip.
-- Surfaces: `.cartao-painel` (18px radius, hairline, soft shadow); `.bandeja` holds a label row with icon over a white card (overview KPIs). People show as pastel initial avatars (`Avatar`).
-- Controls: `.segmentos`/`.abas` are one segmented control, the chosen option a raised white pill. Secondary actions are white pills with a hairline.
-- States: loading is `Esqueleto` (shimmering blocks, "Carregando…" for screen readers); empty lists use `Vazio` (dashed tray, icon in a mist circle). Badges can carry a dot (`.selo-ponto`); `.selo-alerta` is the dark pill with a rosé dot for what needs action (guests without an answer).
+Shapes, icons and personality come from the central design system **Grafite** (`../design-system/grafite`); palette and fonts stay the panel's own, for a calm, romantic register.
+
+- Type: Inter at 15px and Instrument Serif in place of Caslon (`.painel` swaps `--font-sans` and `--font-display`); serif only for the page h1, dialog titles and the couple's names. KPI figures use `.numero` (sans 400, 36px, tight tracking, tabular) with the denominator greyed.
+- Icons: Grafite's line set (`IconePainel`), 24 grid, stroke 1.5.
+- People are Grafite creatures (`Avatar` → `Criatura`, picked by a hash of the name, same as Grafite): a graphite tile with radius 30%, white body, graphite eyes; they blink on hover and blush rosé when happy. Empty lists (`Vazio`) show the sleeping ghost in a dashed tray.
+- Frame: the sidebar sits on the mist; the page is a white sheet with a 20px radius. Nav items are 32 tall with a 16px icon and 13px label, radius 10, grouped under small caption labels; the active item is a raised white chip that GSAP slides.
+- Elevation is declared once: cards, fields and buttons rest on a hairline with no shadow (cards radius 16, fields 10, buttons pills of 40). Only what floats casts a shadow: the nav chip, segmented thumb, drawers.
+- Overview KPIs sit in one tray split by hairlines (`.indicadores`), never one card per number; each shows icon + label, the figure, a line of context and a segmented bar (`.barra.tracos`: 6px ticks, 3px gaps).
+- Buttons: graphite pill (`.acao`), white pill with `linha-forte` (`.acao-secundaria`); a trailing arrow nudges 4px on hover.
+- States: loading is `Esqueleto` (shimmering blocks, "Carregando…" for screen readers). Badges can carry a dot (`.selo-ponto`); `.selo-alerta` is the dark pill with a rosé dot for what needs action (guests without an answer).
 - Destructive actions have no confirm step: `BotaoSegurar` fills while held (pointer, touch, Space or Enter) and fires after 900ms; releasing cancels. Drawers carry a close button (`BotaoFechar`) in the title row.
-- Motion: dialogs open as drawers (from the right on wide screens, from the bottom on phones) over a blurred backdrop; page sections rise in sequence; progress bars grow in; `.barra.tracos` renders as a tick ruler. GSAP slides the white nav chip to the active item and counts the overview numbers up. On the overview, a three.js canvas drops a few rose petals behind the title; it loads lazily, pauses off screen or in a hidden tab, and never loads under reduced motion. All of it collapses under reduced motion.
+- Motion: dialogs open as drawers (from the right on wide screens, from the bottom on phones) over a backdrop blurred at 10px; page sections rise in sequence; progress bars grow in. GSAP slides the white nav chip to the active item and counts the overview numbers up. On the overview, a three.js canvas drops a few rose petals behind the title; it loads lazily, pauses off screen or in a hidden tab, and never loads under reduced motion. All of it collapses under reduced motion.
 
 ## Type
 

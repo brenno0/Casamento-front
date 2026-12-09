@@ -40,12 +40,10 @@ function Indicador({ to, icone, titulo, valor, progresso, children }: IndicadorP
           className="ml-auto size-4 opacity-0 transition-opacity duration-150 group-hover:opacity-100"
         />
       </span>
-      <span className="cartao-painel block">
-        <span className="numero block">{valor}</span>
-        <span className="mt-2 block text-[0.8125rem] text-grafite-suave">{children}</span>
-        <span className="barra tracos mt-4 block" aria-hidden="true">
-          <span style={{ width: progresso }} />
-        </span>
+      <span className="numero block">{valor}</span>
+      <span className="block text-[0.8125rem] text-grafite-suave">{children}</span>
+      <span className="barra tracos mt-1.5 block" aria-hidden="true">
+        <span style={{ width: progresso }} />
       </span>
     </Link>
   );
@@ -223,12 +221,12 @@ export function PainelHomePage() {
         )}
         <h1 className="relative">Visão geral</h1>
       </header>
-      <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="indicadores mt-8">
         <IndicadorConvidados />
         <IndicadorTarefas />
         <IndicadorFinanceiro />
       </div>
-      <div className="mt-4 grid gap-3 lg:grid-cols-2">
+      <div className="mt-10 grid gap-3 lg:grid-cols-2">
         <ProximasTarefas />
         <ProximosPagamentos />
       </div>

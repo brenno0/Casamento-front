@@ -1,9 +1,11 @@
-import { iniciais, tomDoAvatar } from './iniciais';
+import { Criatura } from './Criatura';
+import { criaturaDe } from './criaturas';
 
+/** Cada pessoa é uma criaturinha escolhida pelo nome; o nome fica ao lado ou no title. */
 export function Avatar({ nome, className = '' }: { nome: string; className?: string }) {
   return (
-    <span aria-hidden="true" title={nome} className={`avatar ${tomDoAvatar(nome)} ${className}`}>
-      {iniciais(nome)}
+    <span title={nome} className={`avatar ${className}`}>
+      <Criatura nome={criaturaDe(nome)} className="size-full" />
     </span>
   );
 }

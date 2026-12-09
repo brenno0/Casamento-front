@@ -40,13 +40,13 @@ export function MuralAdminPage() {
           Não foi possível carregar o mural.
         </p>
       )}
-      {mural.isSuccess && recados.length === 0 && <Vazio icone="mural" className="mt-6">Nenhum recado ainda.</Vazio>}
+      {mural.isSuccess && recados.length === 0 && <Vazio className="mt-6">Nenhum recado ainda.</Vazio>}
       <ul className="mt-6 space-y-3">
         {recados.map((r) => (
           <li key={r.id} aria-label={`Recado de ${r.autorNome}`} className="cartao-painel">
             <p className="whitespace-pre-line">{r.texto}</p>
             <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-grafite-suave">
-              <Avatar nome={r.autorNome} className="size-6 text-[0.625rem]" />
+              <Avatar nome={r.autorNome} className="size-6" />
               <span>
                 {r.autorNome} · {r.grupoNome} · {new Date(r.criadoEm).toLocaleString('pt-BR')}
               </span>

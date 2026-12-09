@@ -434,7 +434,7 @@ function CartaoConteudo({
             </span>
           )}
           <span className="order-last ml-auto inline-flex">
-            <Avatar nome={LABEL_RESPONSAVEL[tarefa.responsavel] ?? tarefa.responsavel} className="size-6 text-[0.625rem]" />
+            <Avatar nome={LABEL_RESPONSAVEL[tarefa.responsavel] ?? tarefa.responsavel} className="size-6" />
             <span className="sr-only">{LABEL_RESPONSAVEL[tarefa.responsavel]}</span>
           </span>
           {tarefa.fornecedorNome && (

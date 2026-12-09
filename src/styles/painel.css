@@ -5,16 +5,20 @@
 @layer components {
   /* Ações */
   .acao {
-    @apply inline-flex min-h-9 items-center justify-center gap-1.5 rounded-botao bg-grafite px-4 py-1.5 text-sm font-medium text-white;
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.14),
-      0 1px 2px rgb(31 26 28 / 0.24);
+    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-botao bg-grafite px-[1.125rem] py-2 text-sm font-medium text-white;
     transition:
       background-color 150ms ease-out,
       transform 150ms ease-out;
   }
   .acao:hover:not(:disabled) {
-    background-color: var(--color-black);
+    background-color: color-mix(in srgb, var(--color-grafite) 88%, white);
+  }
+  /* A seta anda 4px no hover: o botão confirma que vai levar a algum lugar. */
+  :is(.acao, .acao-secundaria) > svg:last-child:not(:first-child) {
+    transition: transform 250ms var(--ease-saida);
+  }
+  :is(.acao, .acao-secundaria):hover:not(:disabled) > svg:last-child:not(:first-child) {
+    transform: translateX(4px);
   }
   .acao:active:not(:disabled),
   .acao-secundaria:active:not(:disabled) {
@@ -27,19 +31,18 @@
   }
 
   .acao-secundaria {
-    @apply inline-flex min-h-9 items-center justify-center gap-1.5 rounded-botao border border-linha bg-white px-4 py-1.5 text-sm font-medium text-grafite;
-    box-shadow: 0 1px 2px rgb(31 26 28 / 0.06);
+    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-botao border border-linha-forte bg-white px-[1.125rem] py-2 text-sm font-medium text-grafite;
     transition:
       border-color 150ms ease-out,
       background-color 150ms ease-out,
       transform 150ms ease-out;
   }
   .acao-secundaria:hover:not(:disabled) {
-    @apply border-linha-forte bg-nevoa;
+    @apply bg-nevoa-escuro;
   }
 
   .acao-discreta {
-    @apply inline-flex min-h-9 items-center justify-center gap-1.5 rounded-botao px-3 py-1.5 text-sm text-grafite-suave;
+    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-botao px-3 py-2 text-sm text-grafite-suave;
     transition:
       background-color 150ms ease-out,
       color 150ms ease-out;
@@ -68,14 +71,13 @@
 
   /* Segurar para excluir: o fundo enche enquanto o botão está pressionado. */
   .segurar {
-    @apply relative inline-flex min-h-9 touch-none items-center justify-center overflow-hidden rounded-botao border border-linha bg-white px-4 py-1.5 text-sm font-medium text-erro select-none;
-    box-shadow: 0 1px 2px rgb(31 26 28 / 0.06);
+    @apply relative inline-flex min-h-10 touch-none items-center justify-center gap-2 overflow-hidden rounded-botao border border-erro/40 bg-white px-[1.125rem] py-2 text-sm font-medium text-erro select-none;
     transition:
       border-color 150ms ease-out,
       transform 150ms ease-out;
   }
   .segurar:hover:not(:disabled) {
-    border-color: color-mix(in srgb, var(--color-erro) 35%, transparent);
+    border-color: var(--color-erro);
   }
   .segurar[data-segurando] {
     transform: scale(0.97);
@@ -96,22 +98,21 @@
 
   /* Campos */
   .entrada {
-    @apply mt-1.5 block min-h-10 w-full rounded-xl border border-linha-forte bg-white px-3 py-2 text-[0.9375rem] text-grafite placeholder:text-grafite-suave/70;
-    box-shadow: 0 1px 2px rgb(31 26 28 / 0.04);
+    @apply mt-1.5 block min-h-10 w-full rounded-[0.625rem] border border-linha-forte bg-white px-3 py-2 text-[0.9375rem] text-grafite placeholder:text-grafite-suave/70;
   }
   .entrada:hover:not(:focus) {
     border-color: var(--color-grafite-suave);
   }
   select.entrada {
     @apply appearance-none pr-9;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2377696d' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2377696d' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E");
     background-position: right 0.75rem center;
     background-repeat: no-repeat;
     background-size: 1rem;
   }
   input[type='search'].entrada {
     @apply pl-9;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2377696d' stroke-width='1.75' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2377696d' stroke-width='1.5' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E");
     background-position: left 0.75rem center;
     background-repeat: no-repeat;
     background-size: 1rem;
@@ -124,35 +125,30 @@
   /* Superfícies */
   .cartao-painel {
     @apply rounded-card border border-linha bg-white p-5;
-    box-shadow:
-      0 1px 2px rgb(31 26 28 / 0.04),
-      0 8px 24px -12px rgb(31 26 28 / 0.08);
   }
   a.cartao-painel {
-    transition:
-      border-color 200ms ease-out,
-      box-shadow 200ms ease-out;
+    transition: border-color 200ms ease-out;
   }
   a.cartao-painel:hover {
     border-color: var(--color-linha-forte);
-    box-shadow:
-      0 1px 2px rgb(31 26 28 / 0.05),
-      0 16px 32px -16px rgb(31 26 28 / 0.16);
   }
 
-  /* Bandeja: rótulo com ícone num fundo de névoa, cartão branco por dentro. */
+  /* Indicadores numa bandeja só, separados por linhas finas: nunca um cartão por número. */
+  .indicadores {
+    @apply grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-0 lg:divide-x lg:divide-linha;
+  }
+  .indicadores > * {
+    @apply lg:px-6 lg:first:pl-0 lg:last:pr-0;
+  }
   .bandeja {
-    @apply flex flex-col rounded-[1.375rem] border border-linha bg-nevoa-escuro/60 p-1.5;
+    @apply flex flex-col gap-2.5;
   }
   .bandeja-rotulo {
-    @apply flex items-center gap-2 px-3 pt-1.5 pb-2.5 text-[0.8125rem] font-medium text-grafite-suave;
-  }
-  .bandeja > .cartao-painel {
-    @apply flex-1 rounded-2xl;
+    @apply flex items-center gap-2 text-[0.8125rem] font-medium text-grafite-suave;
   }
 
   .numero {
-    @apply font-sans text-[2rem] leading-none font-medium tracking-[-0.03em] text-grafite tabular-nums;
+    @apply font-sans text-[2.25rem] leading-none font-normal tracking-[-0.03em] text-grafite tabular-nums;
   }
 
   .selo {
@@ -182,7 +178,15 @@
   }
 
   .avatar {
-    @apply inline-grid size-7 shrink-0 place-items-center rounded-full text-[0.6875rem] font-semibold tracking-wide text-grafite ring-2 ring-white;
+    @apply inline-grid size-7 shrink-0;
+  }
+  /* A criaturinha pisca no hover do avatar. */
+  .criatura-olho {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .avatar:hover .criatura-olho {
+    animation: piscar 240ms ease-in-out;
   }
 
   /* Controle segmentado: trilho de névoa, escolhido em branco elevado. */
@@ -220,10 +224,10 @@
 
   /* Navegação lateral */
   .nav-grupo {
-    @apply px-3 pt-6 pb-1.5 text-[0.6875rem] font-medium tracking-[0.08em] text-grafite-suave/80 uppercase;
+    @apply px-2.5 pt-5 pb-1 text-xs text-grafite-suave/80;
   }
   .nav-item {
-    @apply flex items-center gap-2.5 rounded-xl border border-transparent px-3 py-2 text-sm font-medium whitespace-nowrap text-grafite-suave;
+    @apply flex min-h-8 items-center gap-2.5 rounded-[0.625rem] border border-transparent px-2.5 py-1.5 text-[0.8125rem] font-medium whitespace-nowrap text-grafite-suave;
     transition:
       color 150ms ease-out,
       background-color 150ms ease-out,
@@ -238,7 +242,7 @@
   }
   /* Com o indicador (GSAP) o chip ativo é ele; o item só muda de cor. */
   .nav-indicador {
-    @apply invisible absolute top-0 left-0 rounded-xl border border-linha bg-white;
+    @apply invisible absolute top-0 left-0 rounded-[0.625rem] border border-linha bg-white;
     box-shadow: 0 1px 2px rgb(31 26 28 / 0.06);
   }
   .nav-trilho .nav-item.active {
@@ -248,7 +252,7 @@
 
   /* Diálogos abrem como gaveta: de baixo no celular, da direita na tela larga. */
   .dialogo-fundo {
-    @apply fixed inset-0 z-50 flex items-end justify-center bg-grafite/20 p-2 backdrop-blur-[3px] sm:items-stretch sm:justify-end;
+    @apply fixed inset-0 z-50 flex items-end justify-center bg-grafite/10 p-2 backdrop-blur-[10px] sm:items-stretch sm:justify-end;
     animation: esmaecer 200ms ease-out;
   }
   .dialogo {
@@ -320,9 +324,10 @@
     animation: crescer 800ms var(--ease-saida) backwards;
     transition: width 400ms var(--ease-saida);
   }
+  /* Barra segmentada do Grafite: degraus de 6px com 3px de folga, 10px de altura. */
   .barra.tracos {
-    @apply h-5 rounded-none;
-    mask-image: repeating-linear-gradient(90deg, #000 0 3px, transparent 3px 6px);
+    @apply h-2.5 rounded-none;
+    mask-image: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 9px);
   }
   .barra.tracos > span {
     @apply rounded-none;
@@ -354,6 +359,11 @@
     background-position: 150% 0;
   }
 }
+@keyframes piscar {
+  50% {
+    transform: scaleY(0.15);
+  }
+}
 @keyframes crescer {
   from {
     transform: scaleX(0);
@@ -367,7 +377,7 @@
 .painel {
   --font-sans: 'Inter', ui-sans-serif, system-ui, 'Segoe UI', sans-serif;
   --font-display: 'Instrument Serif', Georgia, serif;
-  --radius-card: 1.125rem;
+  --radius-card: 1rem;
   --radius-botao: 9999px;
   font-family: var(--font-sans);
   font-size: 0.9375rem;

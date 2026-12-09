@@ -217,7 +217,7 @@ function AdicionarPessoa({ grupo, grupos }: { grupo: Grupo; grupos: Grupo[] }) {
                 onClick={() => mover.mutate({ id: c.id, grupoId: grupo.id }, limpar)}
                 className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-nevoa"
               >
-                <Avatar nome={c.nome} className="size-6 text-[0.625rem]" />
+                <Avatar nome={c.nome} className="size-6" />
                 <span className="font-medium">Trazer {c.nome}</span>
                 <span className="ml-auto text-xs text-grafite-suave">hoje em {g.nome}</span>
               </button>
@@ -263,7 +263,7 @@ function LinhaPessoa({ c, grupos }: { c: Convidado; grupos: Grupo[] }) {
   return (
     <li aria-label={c.nome} className="px-4 py-3">
       <div className="flex flex-wrap items-center gap-2">
-        <Avatar nome={c.nome} className="size-7 text-[0.6875rem]" />
+        <Avatar nome={c.nome} className="size-7" />
         <input aria-label="Nome" maxLength={80} {...textoProps('nome')} className={`${campoPequeno} min-w-0 flex-1 font-medium`} />
         <div role="group" aria-label="Tipo" className="segmentos">
           {(Object.entries(LABEL_TIPO) as [Tipo, string][]).map(([v, l]) => (

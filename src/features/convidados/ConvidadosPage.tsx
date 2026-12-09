@@ -117,7 +117,7 @@ export function ConvidadosPage({ acoesGrupo }: { acoesGrupo?: AcoesGrupo } = {})
           Não foi possível carregar os convidados.
         </p>
       )}
-      {grupos.data && visiveis.length === 0 && <Vazio icone="convidados" className="mt-6">Nenhum grupo encontrado.</Vazio>}
+      {grupos.data && visiveis.length === 0 && <Vazio className="mt-6">Nenhum grupo encontrado.</Vazio>}
 
       <ul className="mt-6 grid gap-4 lg:grid-cols-2">
         {visiveis.map(({ g, convidados }) => (
@@ -273,7 +273,7 @@ function CartaoGrupo({
         <ul className="mt-2 flex-1 divide-y divide-linha/70 px-5">
           {convidados.map((c) => (
             <li key={c.id} className="flex flex-wrap items-center gap-2 py-2.5">
-              <Avatar nome={c.nome} className="size-6 text-[0.625rem]" />
+              <Avatar nome={c.nome} className="size-6" />
               <button type="button" onClick={() => onEditarConvidado(c)} className="mr-auto text-left font-medium hover:text-grafite">
                 {c.nome}
               </button>

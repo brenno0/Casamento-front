@@ -101,7 +101,7 @@ function Roteiro({ v }: { v: ViagemDetalhe }) {
 
   return (
     <div className="space-y-6">
-      {dias.length === 0 && <Vazio icone="calendario">Nenhum item no roteiro.</Vazio>}
+      {dias.length === 0 && <Vazio>Nenhum item no roteiro.</Vazio>}
       {dias.map((dia) => (
         <div key={dia}>
           <h2 className="text-xl text-rose-fundo">{formatDataCurta(dia)}</h2>
@@ -232,7 +232,7 @@ function Reservas({ v }: { v: ViagemDetalhe }) {
 
   return (
     <div className="space-y-4">
-      {v.reservas.length === 0 && <Vazio icone="viagens">Nenhuma reserva.</Vazio>}
+      {v.reservas.length === 0 && <Vazio>Nenhuma reserva.</Vazio>}
       {v.reservas.map((r) => (
         <CartaoReserva key={r.id} viagemId={v.id} r={r} />
       ))}

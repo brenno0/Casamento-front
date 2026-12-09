@@ -382,7 +382,7 @@ function Contratos() {
   return (
     <div className="space-y-6">
       <NovoContrato categorias={categorias.data} />
-      {contratos.data.length === 0 && <Vazio icone="financeiro">Nenhum contrato ainda.</Vazio>}
+      {contratos.data.length === 0 && <Vazio>Nenhum contrato ainda.</Vazio>}
       {contratos.data.map((c) => (
         <CartaoContrato key={c.id} c={c} />
       ))}

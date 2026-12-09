@@ -91,7 +91,7 @@ export function FornecedoresPage() {
           Não foi possível carregar os fornecedores.
         </p>
       )}
-      {data && data.length === 0 && <Vazio icone="fornecedores" className="mt-6">Nenhum fornecedor por aqui ainda.</Vazio>}
+      {data && data.length === 0 && <Vazio className="mt-6">Nenhum fornecedor por aqui ainda.</Vazio>}
       {data && data.length > 0 && (
         <div className="cartao-painel mt-6 overflow-x-auto p-0">
           <table className="tabela">
