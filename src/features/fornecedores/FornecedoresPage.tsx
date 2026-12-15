@@ -101,7 +101,6 @@ export function FornecedoresPage() {
                 <th>Categoria</th>
                 <th>Status</th>
                 <th className="num">Orçamentos</th>
-                <th className="num">Menor orçamento</th>
                 <th className="num">Contratado</th>
                 <th className="num">Pago</th>
                 <th className="num">Falta</th>
@@ -121,9 +120,6 @@ export function FornecedoresPage() {
                     <BadgeStatus status={f.status} />
                   </td>
                   <td className="num">{f.totalOrcamentos}</td>
-                  <td className="num">
-                    {f.menorOrcamentoCentavos === null ? '—' : formatarCentavos(f.menorOrcamentoCentavos)}
-                  </td>
                   <ColunasPagamento fornecedorId={f.id} contratos={contratos.data} />
                   <td className="text-sm text-rose-fundo">{f.contratos.length === 0 ? '' : f.contratos.length === 1 ? 'Anexado' : `${f.contratos.length} anexos`}</td>
                 </tr>
