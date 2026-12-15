@@ -13,7 +13,7 @@ function detalheFake(extra: Partial<FornecedorDetalhe> = {}): FornecedorDetalhe 
     observacoes: null,
     status: 'orcado',
     responsavel: 'casal',
-    contrato: null,
+    contratos: [],
     menorOrcamentoCentavos: 750000,
     totalOrcamentos: 3,
     valorEstimadoCentavos: null,

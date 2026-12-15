@@ -625,7 +625,10 @@ function LinhaParcela({ p }: { p: Parcela }) {
   const excluir = useExcluirParcela();
   const [pagando, setPagando] = useState(false);
   const [pagoEm, setPagoEm] = useState('');
+  const [valorPago, setValorPago] = useState(centavosParaInput(p.valorCentavos));
   const [comprovante, setComprovante] = useState<number | null>(null);
+  const valorPagoCentavos = parseCentavos(valorPago);
+  const valorPagoValido = valorPagoCentavos !== null && valorPagoCentavos > 0 && valorPagoCentavos <= p.valorCentavos;
 
   return (
     <li className="py-2">
@@ -695,17 +698,29 @@ function LinhaParcela({ p }: { p: Parcela }) {
             <span className="rotulo">Pago em</span>
             <input type="date" value={pagoEm} onChange={(e) => setPagoEm(e.target.value)} className={inputClass} />
           </label>
+          <label className="block">
+            <span className="rotulo">Valor pago (R$)</span>
+            <input inputMode="decimal" value={valorPago} onChange={(e) => setValorPago(e.target.value)} className={inputClass} />
+          </label>
           <FileUpload label="Comprovante (opcional)" onEnviado={(a) => setComprovante(a.id)} />
           <button
             type="button"
-            disabled={!pagoEm || pagar.isPending}
+            disabled={!pagoEm || !valorPagoValido || pagar.isPending}
             onClick={() =>
-              pagar.mutate({ id: p.id, pagoEm, comprovanteArquivoId: comprovante }, { onSuccess: () => setPagando(false) })
+              pagar.mutate(
+                { id: p.id, pagoEm, valorCentavos: valorPagoCentavos!, comprovanteArquivoId: comprovante },
+                { onSuccess: () => setPagando(false) },
+              )
             }
             className="acao"
           >
             Confirmar pagamento
           </button>
+          {valorPagoValido && valorPagoCentavos! < p.valorCentavos && (
+            <p className="w-full text-sm text-grafite-suave">
+              Os {formatarCentavos(p.valorCentavos - valorPagoCentavos!)} restantes ficam como nova parcela pendente.
+            </p>
+          )}
           {pagar.isError && (
             <p role="alert" className="w-full text-sm text-erro">
               Não foi possível registrar o pagamento.

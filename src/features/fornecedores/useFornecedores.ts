@@ -64,7 +64,7 @@ export interface Fornecedor {
   observacoes: string | null;
   status: StatusFornecedor;
   responsavel: ResponsavelFornecedor;
-  contrato: ArquivoRef | null;
+  contratos: ArquivoRef[];
   menorOrcamentoCentavos: number | null;
   totalOrcamentos: number;
   /** Quanto o casal acha que vai custar, antes do contrato. */
@@ -92,7 +92,6 @@ export interface DadosFornecedor {
   site?: string | null;
   observacoes?: string | null;
   responsavel?: ResponsavelFornecedor;
-  contratoArquivoId?: number | null;
   valorEstimadoCentavos?: number | null;
 }
 
@@ -144,6 +143,18 @@ export function useCriarFornecedor() {
 export function useAtualizarFornecedor(id: number) {
   return useMutacaoFornecedor((dados: DadosFornecedor) =>
     api.put<FornecedorDetalhe>(`/painel/fornecedores/${id}`, dados),
+  );
+}
+
+export function useAnexarContrato(id: number) {
+  return useMutacaoFornecedor((arquivoId: number) =>
+    api.post<FornecedorDetalhe>(`/painel/fornecedores/${id}/contratos`, { arquivoId }),
+  );
+}
+
+export function useRemoverContrato(id: number) {
+  return useMutacaoFornecedor((arquivoId: number) =>
+    api.del<FornecedorDetalhe>(`/painel/fornecedores/${id}/contratos/${arquivoId}`),
   );
 }
 

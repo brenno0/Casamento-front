@@ -146,7 +146,7 @@ export const useGerarParcelas = () =>
       api.post<Contrato>(`/painel/financeiro/contratos/${contratoId}/parcelas/gerar`, dados),
   );
 export const usePagarParcela = () =>
-  useMutacao(({ id, ...dados }: { id: number; pagoEm: string; comprovanteArquivoId?: number | null }) =>
+  useMutacao(({ id, ...dados }: { id: number; pagoEm: string; valorCentavos?: number; comprovanteArquivoId?: number | null }) =>
     api.post<Contrato>(`/painel/financeiro/parcelas/${id}/pagar`, dados),
   );
 export const useDesfazerPagamento = () =>

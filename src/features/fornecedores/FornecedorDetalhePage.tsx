@@ -10,12 +10,14 @@ import {
   PROXIMOS,
   RESPONSAVEIS_FORNECEDOR,
   labelStatus,
+  useAnexarContrato,
   useAtualizarFornecedor,
   useCriarOrcamento,
   useExcluirFornecedor,
   useExcluirOrcamento,
   useFornecedor,
   useMudarStatus,
+  useRemoverContrato,
   type FornecedorDetalhe,
   type ResponsavelFornecedor,
 } from './useFornecedores';
@@ -44,7 +46,8 @@ export function FornecedorDetalhePage() {
 
 function Detalhe({ f }: { f: FornecedorDetalhe }) {
   const mudar = useMudarStatus(f.id);
-  const atualizar = useAtualizarFornecedor(f.id);
+  const anexarContrato = useAnexarContrato(f.id);
+  const removerContrato = useRemoverContrato(f.id);
   // Fica no pai: o formulário remonta com os dados salvos e o "Salvo." continua visível.
   const salvarDados = useAtualizarFornecedor(f.id);
   const excluir = useExcluirFornecedor();
@@ -94,19 +97,24 @@ function Detalhe({ f }: { f: FornecedorDetalhe }) {
             <h2 id="contrato-titulo" className="text-2xl">
               Contrato
             </h2>
-            {f.contrato ? (
-              <p className="mt-2">
-                <a href={urlArquivo(f.contrato.id)} target="_blank" rel="noreferrer" className="acao-link">
-                  {f.contrato.nomeOriginal}
-                </a>
-                <button
-                  type="button"
-                  onClick={() => atualizar.mutate({ contratoArquivoId: null })}
-                  className="ml-3 text-sm acao-link text-grafite-suave"
-                >
-                  Remover
-                </button>
-              </p>
+            {f.contratos.length > 0 ? (
+              <ul className="mt-2 space-y-1">
+                {f.contratos.map((c) => (
+                  <li key={c.id}>
+                    <a href={urlArquivo(c.id)} target="_blank" rel="noreferrer" className="acao-link">
+                      {c.nomeOriginal}
+                    </a>
+                    <button
+                      type="button"
+                      aria-label={`Remover ${c.nomeOriginal}`}
+                      onClick={() => removerContrato.mutate(c.id)}
+                      className="ml-3 text-sm acao-link text-grafite-suave"
+                    >
+                      Remover
+                    </button>
+                  </li>
+                ))}
+              </ul>
             ) : (
               <p className="mt-2 text-grafite-suave">Nenhum contrato anexado.</p>
             )}
@@ -114,10 +122,10 @@ function Detalhe({ f }: { f: FornecedorDetalhe }) {
               <FileUpload
                 label="Enviar contrato (PDF)"
                 accept="application/pdf"
-                onEnviado={(a) => atualizar.mutate({ contratoArquivoId: a.id })}
+                onEnviado={(a) => anexarContrato.mutate(a.id)}
               />
             </div>
-            {atualizar.isError && atualizar.error instanceof ApiError && atualizar.error.code === 'CONTRATO_DEVE_SER_PDF' && (
+            {anexarContrato.isError && anexarContrato.error instanceof ApiError && anexarContrato.error.code === 'CONTRATO_DEVE_SER_PDF' && (
               <p role="alert" className="mt-1 text-sm text-erro">
                 O contrato deve ser um PDF.
               </p>

@@ -102,6 +102,7 @@ export function FornecedoresPage() {
                 <th>Status</th>
                 <th className="num">Orçamentos</th>
                 <th className="num">Menor orçamento</th>
+                <th className="num">Contratado</th>
                 <th className="num">Pago</th>
                 <th className="num">Falta</th>
                 <th>Contrato</th>
@@ -124,7 +125,7 @@ export function FornecedoresPage() {
                     {f.menorOrcamentoCentavos === null ? '—' : formatarCentavos(f.menorOrcamentoCentavos)}
                   </td>
                   <ColunasPagamento fornecedorId={f.id} contratos={contratos.data} />
-                  <td className="text-sm text-rose-fundo">{f.contrato ? 'Anexado' : ''}</td>
+                  <td className="text-sm text-rose-fundo">{f.contratos.length === 0 ? '' : f.contratos.length === 1 ? 'Anexado' : `${f.contratos.length} anexos`}</td>
                 </tr>
               ))}
             </tbody>
@@ -144,12 +145,14 @@ function ColunasPagamento({ fornecedorId, contratos }: { fornecedorId: number; c
       <>
         <td className="num text-grafite-suave">—</td>
         <td className="num text-grafite-suave">—</td>
+        <td className="num text-grafite-suave">—</td>
       </>
     );
   }
   const t = totaisDe(doFornecedor);
   return (
     <>
+      <td className="num">{formatarCentavos(t.contratado)}</td>
       <td className="num">{formatarCentavos(t.pago)}</td>
       <td className={`num ${t.falta > 0 ? 'font-medium text-rose-fundo' : 'text-grafite-suave'}`}>{formatarCentavos(t.falta)}</td>
     </>
