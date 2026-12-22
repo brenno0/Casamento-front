@@ -4,6 +4,7 @@ import { formatDataCurta } from '../../lib/date';
 import { montarTexto } from '../../lib/whatsapp';
 import { inputClass } from '../fornecedores/FornecedoresPage';
 import { LABEL_LOCAL } from '../site/useSite';
+import { aquarela, VINHETAS_HISTORIA, type VinhetaHistoria } from '../site/conteudo';
 import {
   moverNaLista,
   useAtualizarConfig,
@@ -280,6 +281,22 @@ function ItemHistoria({ h, ids, i }: { h: SitePainel['historia'][number]; ids: n
         <span className="flex-1">
           {dataLegivel(h.data)} · <strong>{h.titulo}</strong>
         </span>
+        {h.vinheta && <img src={aquarela(`${h.vinheta}.webp`)} alt="" className="h-12 w-12 object-contain" />}
+        <label className="text-sm">
+          <span className="sr-only">Vinheta de {h.titulo}</span>
+          <select
+            value={h.vinheta ?? ''}
+            onChange={(e) => atualizar.mutate({ id: h.id, vinheta: (e.target.value || null) as VinhetaHistoria | null })}
+            className="rounded-card border border-linha bg-white px-2 py-1.5"
+          >
+            <option value="">Sem vinheta</option>
+            {Object.entries(VINHETAS_HISTORIA).map(([valor, nome]) => (
+              <option key={valor} value={valor}>
+                {nome}
+              </option>
+            ))}
+          </select>
+        </label>
         <FileUpload label="Trocar foto" accept="image/jpeg,image/png,image/webp" onEnviado={(a) => atualizar.mutate({ id: h.id, fotoArquivoId: a.id })} />
         <button type="button" aria-expanded={editando} onClick={() => setEditando(!editando)} className="acao-secundaria min-h-8 px-3 text-sm">
           {editando ? 'Fechar' : 'Editar'}

@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../lib/api';
 import { SITE_PUBLICO_QUERY_KEY, type LocalConvite, type TipoLocal } from '../site/useSite';
+import type { VinhetaHistoria } from '../site/conteudo';
 
 export interface SitePainel {
   locais: (LocalConvite & { id: number })[];
@@ -9,7 +10,7 @@ export interface SitePainel {
     capaUrl: string | null;
     listasPresentes: { titulo: string; url: string }[];
     dressCode: string; paleta: string[]; rsvpPrazo: string; mensagemConvite: string; mensagemLembrete: string };
-  historia: { id: number; data: string; titulo: string; texto: string; fotoArquivoId: number | null; fotoUrl: string | null }[];
+  historia: { id: number; data: string; titulo: string; texto: string; fotoArquivoId: number | null; fotoUrl: string | null; vinheta: VinhetaHistoria | null }[];
   galeria: { id: number; arquivoId: number; fotoUrl: string; legenda: string }[];
   musicas: { id: number; arquivoId: number; titulo: string; url: string }[];
   faq: { id: number; pergunta: string; resposta: string }[];

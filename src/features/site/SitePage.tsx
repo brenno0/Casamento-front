@@ -104,7 +104,7 @@ export const SitePage = memo(function SitePage(props: Props) {
                   </div>
                 )}
                 <div data-reveal className={h.fotoUrl ? `md:col-span-7 ${i % 2 ? 'md:col-start-2' : 'md:col-start-6'}` : 'max-w-2xl'}>
-                  {VINHETAS_CAPITULO[i] && <Aquarela arquivo={VINHETAS_CAPITULO[i]} className="mb-5 h-24 w-auto" />}
+                  {h.vinheta && <Aquarela arquivo={`${h.vinheta}.webp`} className="mb-5 h-24 w-auto" />}
                   <h3 className="text-3xl sm:text-4xl">{h.titulo}</h3>
                   <p className="versalete mt-3 text-musgo">{dataCapitulo(h.data)}</p>
                   {h.texto && (
@@ -271,9 +271,6 @@ const MOLDURAS = ['rounded-t-full', 'rounded-[50%]'];
 function Aquarela({ arquivo, className }: { arquivo: string; className: string }) {
   return <img src={aquarela(arquivo)} alt="" aria-hidden="true" loading="lazy" decoding="async" className={className} />;
 }
-
-/** Vinheta de cada capítulo da história, na ordem: primeiro encontro, primeira viagem, o pedido. */
-const VINHETAS_CAPITULO = ['v-encontro.webp', 'v-viagem.webp', 'v-pedido.webp'];
 
 const ROMANOS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
 

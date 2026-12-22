@@ -10,8 +10,8 @@ function painelFake(): SitePainel {
     ],
     config: { fotoCapaArquivoId: null, capaUrl: null, listasPresentes: [], dressCode: 'Traje social.', paleta: ['#c9a9a6'], rsvpPrazo: '2027-06-17', mensagemConvite: 'Oi {grupo}: {link}', mensagemLembrete: 'Lembra {grupo}: {link} até {prazo}' },
     historia: [
-      { id: 1, data: '2019-03-10', titulo: 'Nos conhecemos', texto: '', fotoArquivoId: null, fotoUrl: null },
-      { id: 2, data: '2024-12-24', titulo: 'Pedido', texto: '', fotoArquivoId: null, fotoUrl: null },
+      { id: 1, data: '2019-03-10', titulo: 'Nos conhecemos', texto: '', fotoArquivoId: null, fotoUrl: null, vinheta: null },
+      { id: 2, data: '2024-12-24', titulo: 'Pedido', texto: '', fotoArquivoId: null, fotoUrl: null, vinheta: null },
     ],
     galeria: [],
     musicas: [],

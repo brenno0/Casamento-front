@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { api, ApiError } from '../../lib/api';
+import type { VinhetaHistoria } from './conteudo';
 
 export type TipoLocal = 'cerimonia' | 'festa';
 
@@ -32,7 +33,7 @@ interface SiteBase {
   listasPresentes: { titulo: string; url: string }[];
   /** Playlist em MP3; vazia = sem player. */
   musicas: { id: number; titulo: string; url: string }[];
-  historia: { id: number; data: string; titulo: string; texto: string; fotoUrl: string | null }[];
+  historia: { id: number; data: string; titulo: string; texto: string; fotoUrl: string | null; vinheta: VinhetaHistoria | null }[];
   dressCode: { texto: string; paleta: string[] };
   galeria: { id: number; fotoUrl: string; legenda: string }[];
   faq: { id: number; pergunta: string; resposta: string }[];
