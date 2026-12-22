@@ -1,4 +1,5 @@
 import { memo, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { AlbumNoSite } from '../album/AlbumNoSite';
 import { Playlist } from './Playlist';
 import { formatDataCurta, formatDataExtenso } from '../../lib/date';
 import { useAnimacoesSite } from './animacoes';
@@ -61,6 +62,7 @@ export const SitePage = memo(function SitePage(props: Props) {
       ['mural', 'Mural', convite],
       ['faq', 'Dúvidas', site.faq.length > 0],
       ['como-chegar', 'Como chegar', site.comoChegar.some((l) => l.endereco.trim() !== '')],
+      ['album', 'Álbum', site.mostrarAlbum],
     ];
     const visiveis = secoes.filter(([, , mostrar]) => mostrar).map(([id, label]): [string, string] => [id, label]);
     // Seções visíveis numeradas como num convite: I, II, III...
@@ -238,6 +240,12 @@ export const SitePage = memo(function SitePage(props: Props) {
       )}
 
       <ComoChegar locais={site.comoChegar} numero={n('como-chegar')} />
+
+      {site.mostrarAlbum && (
+        <Secao id="album" titulo="Álbum dos convidados" numero={n('album')} cantos={['sup-esq']} largo>
+          <AlbumNoSite />
+        </Secao>
+      )}
 
       <footer data-rodape className="relative overflow-x-clip pt-24 text-center">
         <div className="relative mx-auto max-w-3xl px-gutter">

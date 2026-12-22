@@ -26,6 +26,7 @@ export function siteFake(estado: { casal: typeof CASAL_FAKE }) {
       { tipo: 'festa', nome: 'Espaço Jardim', data: '2027-07-17', horario: '18:30' },
     ],
     dressCode: { texto: 'Traje social.', paleta: ['#c9a9a6', '#9caf88'] },
+    mostrarAlbum: false,
     galeria: [],
     faq: [{ id: 1, pergunta: 'Pode levar criança?', resposta: 'Sim!' }],
   };

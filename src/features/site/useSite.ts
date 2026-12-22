@@ -35,6 +35,7 @@ interface SiteBase {
   musicas: { id: number; titulo: string; url: string }[];
   historia: { id: number; data: string; titulo: string; texto: string; fotoUrl: string | null; vinheta: VinhetaHistoria | null }[];
   dressCode: { texto: string; paleta: string[] };
+  mostrarAlbum: boolean;
   galeria: { id: number; fotoUrl: string; legenda: string }[];
   faq: { id: number; pergunta: string; resposta: string }[];
 }

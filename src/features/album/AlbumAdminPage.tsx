@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
 import { api } from '../../lib/api';
 import { BotaoSegurar } from '../painel/BotaoSegurar';
+import { useAtualizarConfig, useSitePainel } from '../site-admin/useSiteAdmin';
 import { Esqueleto } from '../painel/Esqueleto';
 import { Vazio } from '../painel/Vazio';
 import { linkDesafio, type DesafioPainel } from './album';
@@ -45,6 +46,8 @@ export function AlbumAdminPage() {
           Imprimir QR codes
         </button>
       </div>
+
+      <MostrarNoSite />
 
       <NovoDesafio onCriar={(d) => criar.mutateAsync(d)} enviando={criar.isPending} />
 
@@ -120,6 +123,24 @@ export function AlbumAdminPage() {
 
       <CartoesImpressao desafios={ativos} />
     </section>
+  );
+}
+
+/** Liga a seção com as fotos dos desafios no site, depois do Como chegar. */
+function MostrarNoSite() {
+  const site = useSitePainel();
+  const salvar = useAtualizarConfig();
+  if (!site.data) return null;
+  return (
+    <label className="mt-4 flex items-center gap-2">
+      <input
+        type="checkbox"
+        checked={site.data.config.mostrarAlbum}
+        disabled={salvar.isPending}
+        onChange={(e) => salvar.mutate({ mostrarAlbum: e.target.checked })}
+      />
+      Mostrar as fotos dos desafios no site (depois do Como chegar)
+    </label>
   );
 }
 
