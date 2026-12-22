@@ -57,10 +57,10 @@ export const SitePage = memo(function SitePage(props: Props) {
       ['dress-code', 'Dress code', true],
       ['rsvp', 'Confirmar presença', convite],
       ['presentes', 'Presentes', site.listasPresentes.length > 0],
-      ['galeria', 'Galeria', galeria.length > 0],
       ['mural', 'Mural', convite],
       ['faq', 'Dúvidas', site.faq.length > 0],
       ['como-chegar', 'Como chegar', site.comoChegar.some((l) => l.endereco.trim() !== '')],
+      ['galeria', 'Galeria', galeria.length > 0],
     ];
     const visiveis = secoes.filter(([, , mostrar]) => mostrar).map(([id, label]): [string, string] => [id, label]);
     // Seções visíveis numeradas como num convite: I, II, III...
@@ -210,8 +210,6 @@ export const SitePage = memo(function SitePage(props: Props) {
         </Secao>
       )}
 
-      {galeria.length > 0 && <Galeria fotos={galeria} numero={n('galeria')} />}
-
       {convite && (
         <Secao id="mural" titulo="Mural de recados" numero={n('mural')}>
           {slots.mural ?? <p className="text-verde-suave">O mural de recados abre em breve.</p>}
@@ -238,6 +236,8 @@ export const SitePage = memo(function SitePage(props: Props) {
       )}
 
       <ComoChegar locais={site.comoChegar} numero={n('como-chegar')} />
+
+      {galeria.length > 0 && <Galeria fotos={galeria} numero={n('galeria')} />}
 
       <footer data-rodape className="relative overflow-x-clip pt-24 text-center">
         <div className="relative mx-auto max-w-3xl px-gutter">
