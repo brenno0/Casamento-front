@@ -1,5 +1,6 @@
 import { useId, useState, type FormEvent } from 'react';
 import { BotaoFechar } from '../painel/BotaoFechar';
+import { lerPlanilha } from './lerPlanilha';
 import { useImportarConvidados, type ResultadoImportacao } from './useConvidados';
 
 const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
@@ -13,15 +14,21 @@ function resumir(r: ResultadoImportacao): string {
   return partes.length > 0 ? `${partes.join(', ')}.` : 'Nada novo: todos os convidados já estavam cadastrados.';
 }
 
-/** Gaveta para importar convidados de um CSV; reimportar a mesma planilha só traz o que falta. */
+/** Gaveta para importar convidados de uma planilha (.xlsx do modelo ou CSV); reimportar a mesma planilha só traz o que falta. */
 export function ImportarPlanilha({ onClose }: { onClose: () => void }) {
   const titulo = useId();
   const importar = useImportarConvidados();
   const [arquivo, setArquivo] = useState<File | null>(null);
+  const [erroLeitura, setErroLeitura] = useState(false);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (arquivo) importar.mutate(await arquivo.text());
+    if (!arquivo) return;
+    try {
+      importar.mutate(await lerPlanilha(arquivo));
+    } catch {
+      setErroLeitura(true);
+    }
   }
 
   return (
@@ -34,24 +41,31 @@ export function ImportarPlanilha({ onClose }: { onClose: () => void }) {
           <BotaoFechar onClick={onClose} disabled={importar.isPending} />
         </div>
         <p className="mt-2 text-sm text-grafite-suave">
-          CSV com as colunas do modelo. Quem já está cadastrado não é duplicado: só ganha o que estava em branco.
+          Baixe o modelo, preencha a aba &ldquo;Convidados&rdquo; (as colunas com seta têm lista de opções) e envie o arquivo. Quem já
+          está cadastrado não é duplicado: só ganha o que estava em branco.
         </p>
-        <a href="/modelo-convidados.csv" download className="acao-link mt-2 inline-block text-sm">
-          Baixar modelo
+        <a href="/modelo-convidados.xlsx" download className="acao-link mt-2 inline-block text-sm">
+          Baixar modelo (Excel)
         </a>
         <form onSubmit={onSubmit} className="mt-5 space-y-4" noValidate>
           <label className="block">
-            <span className="rotulo">Arquivo CSV</span>
+            <span className="rotulo">Planilha (.xlsx ou .csv)</span>
             <input
               type="file"
-              accept=".csv,text/csv"
+              accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
               onChange={(e) => {
                 setArquivo(e.target.files?.[0] ?? null);
+                setErroLeitura(false);
                 importar.reset();
               }}
               className="mt-1.5 block w-full text-sm"
             />
           </label>
+          {erroLeitura && (
+            <p role="alert" className="text-sm text-erro">
+              Não foi possível ler esse arquivo. Envie o modelo .xlsx ou um CSV.
+            </p>
+          )}
           {importar.isError && (
             <p role="alert" className="text-sm text-erro">
               {importar.error.message}

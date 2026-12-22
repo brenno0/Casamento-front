@@ -266,7 +266,7 @@ describe('Convidados', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Importar planilha' }));
     const dialog = screen.getByRole('dialog', { name: 'Importar planilha' });
     const csv = 'grupo;nome\r\nSamira;Samira\r\n';
-    fireEvent.change(within(dialog).getByLabelText('Arquivo CSV'), { target: { files: [new File([csv], 'c.csv', { type: 'text/csv' })] } });
+    fireEvent.change(within(dialog).getByLabelText(/Planilha/), { target: { files: [new File([csv], 'c.csv', { type: 'text/csv' })] } });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Importar' }));
     expect(await within(dialog).findByRole('status')).toHaveTextContent('1 grupo novo, 2 convidados novos, 1 convidado completado.');
     const post = fetchMock.mock.calls.find(([u]) => String(u).endsWith('/painel/convidados/importar'));
