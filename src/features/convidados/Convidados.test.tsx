@@ -99,12 +99,17 @@ describe('Convidados', () => {
     expect(within(familia).getByText('Vai')).toBeInTheDocument();
   });
 
-  it('filtro por função mostra só grupos com alguém daquela função', async () => {
+  it('filtro por função aceita mais de uma e mostra grupos com qualquer uma delas', async () => {
     mockFetch({ logado: true, rotas: api().rotas });
     renderRoute('/painel/convidados');
     await screen.findByRole('article', { name: 'Grupo Carlos' });
-    fireEvent.change(screen.getByLabelText('Função'), { target: { value: 'padrinho' } });
+    const funcao = screen.getByRole('group', { name: 'Função' });
+    fireEvent.click(within(funcao).getByLabelText('Padrinho'));
     await waitFor(() => expect(screen.queryByRole('article', { name: 'Grupo Família Souza' })).not.toBeInTheDocument());
+    expect(screen.getByRole('article', { name: 'Grupo Carlos' })).toBeInTheDocument();
+
+    fireEvent.click(within(funcao).getByLabelText('Dama'));
+    expect(await screen.findByRole('article', { name: 'Grupo Família Souza' })).toBeInTheDocument();
     expect(screen.getByRole('article', { name: 'Grupo Carlos' })).toBeInTheDocument();
   });
 

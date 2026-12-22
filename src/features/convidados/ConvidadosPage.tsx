@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { ApiError } from '../../lib/api';
 import { useAdiado } from '../../lib/useAdiado';
 import { linkConvite } from '../../lib/whatsapp';
@@ -34,7 +34,7 @@ import { BotaoSegurar } from '../painel/BotaoSegurar';
 import { Esqueleto } from '../painel/Esqueleto';
 import { Vazio } from '../painel/Vazio';
 
-const SEM_FILTRO: Filtros = { lado: '', tipo: '', funcao: '', rsvp: '', festa: '' };
+const SEM_FILTRO: Filtros = { lado: '', tipo: '', funcao: [], rsvp: [], festa: [] };
 
 type Modal =
   | { tipo: 'grupo'; grupoId?: number }
@@ -52,7 +52,7 @@ export function ConvidadosPage({ acoesGrupo }: { acoesGrupo?: AcoesGrupo } = {})
   const [naoConfirmados, setNaoConfirmados] = useState(false);
   const grupos = useGrupos(useAdiado(busca, 250), naoConfirmados);
   const visiveis = useMemo(() => {
-    const algumFiltro = Object.values(filtros).some(Boolean);
+    const algumFiltro = Object.values(filtros).some((v) => v.length > 0);
     return (grupos.data ?? [])
       .map((g) => ({ g, convidados: g.convidados.filter((c) => passaFiltros(c, filtros)) }))
       .filter(({ convidados }) => !algumFiltro || convidados.length > 0);
@@ -100,9 +100,9 @@ export function ConvidadosPage({ acoesGrupo }: { acoesGrupo?: AcoesGrupo } = {})
         </label>
         <Filtro label="Lado" valor={filtros.lado} opcoes={LABEL_LADO} onChange={(v) => setFiltros({ ...filtros, lado: v as Lado | '' })} />
         <Filtro label="Tipo" valor={filtros.tipo} opcoes={LABEL_TIPO} onChange={(v) => setFiltros({ ...filtros, tipo: v as Tipo | '' })} />
-        <Filtro label="Função" valor={filtros.funcao} opcoes={LABEL_FUNCAO} onChange={(v) => setFiltros({ ...filtros, funcao: v as Funcao | '' })} />
-        <Filtro label="RSVP" valor={filtros.rsvp} opcoes={LABEL_RSVP} onChange={(v) => setFiltros({ ...filtros, rsvp: v as Rsvp | '' })} />
-        <Filtro label="Festa" valor={filtros.festa} opcoes={LABEL_RSVP} onChange={(v) => setFiltros({ ...filtros, festa: v as Rsvp | '' })} />
+        <FiltroMultiplo label="Função" valores={filtros.funcao} opcoes={LABEL_FUNCAO} onChange={(funcao) => setFiltros({ ...filtros, funcao })} />
+        <FiltroMultiplo label="RSVP" valores={filtros.rsvp} opcoes={LABEL_RSVP} onChange={(rsvp) => setFiltros({ ...filtros, rsvp })} />
+        <FiltroMultiplo label="Festa" valores={filtros.festa} opcoes={LABEL_RSVP} onChange={(festa) => setFiltros({ ...filtros, festa })} />
       </div>
       <label className="mt-3 inline-flex items-center gap-2 text-sm">
         <input type="checkbox" checked={naoConfirmados} onChange={(e) => setNaoConfirmados(e.target.checked)} />
@@ -501,5 +501,58 @@ function ConvidadoModal({
         </div>
       </form>
     </Dialogo>
+  );
+}
+
+/** Lista suspensa com caixas de seleção: nada marcado = todos. */
+function FiltroMultiplo<T extends string>({
+  label,
+  valores,
+  opcoes,
+  onChange,
+}: {
+  label: string;
+  valores: T[];
+  opcoes: Record<T, string>;
+  onChange: (v: T[]) => void;
+}) {
+  const caixa = useRef<HTMLDetailsElement>(null);
+  const lista = Object.entries(opcoes) as [T, string][];
+  const resumo = valores.length === 0 ? 'Todos' : lista.filter(([v]) => valores.includes(v)).map(([, l]) => l).join(', ');
+
+  // Fecha ao clicar fora.
+  useEffect(() => {
+    const fora = (e: PointerEvent) => {
+      if (caixa.current?.open && !caixa.current.contains(e.target as Node)) caixa.current.open = false;
+    };
+    document.addEventListener('pointerdown', fora);
+    return () => document.removeEventListener('pointerdown', fora);
+  }, []);
+
+  return (
+    <div className="block">
+      <span className="rotulo">{label}</span>
+      <details ref={caixa} className="relative">
+        <summary aria-label={label} className={`${inputClass} flex cursor-pointer list-none items-center pr-9 [&::-webkit-details-marker]:hidden`}>
+          <span className="truncate">{resumo}</span>
+          <svg aria-hidden="true" viewBox="0 0 24 24" className="absolute right-3 size-4 text-grafite-suave" fill="none" stroke="currentColor" strokeWidth="1.5">
+            <path d="m7 10 5 5 5-5" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </summary>
+        <fieldset className="absolute z-20 mt-1 w-max min-w-full space-y-1 rounded-[0.625rem] border border-linha-forte bg-white p-2 shadow-sm">
+          <legend className="sr-only">{label}</legend>
+          {lista.map(([v, l]) => (
+            <label key={v} className="flex items-center gap-2 rounded px-2 py-1 text-sm hover:bg-grafite/5">
+              <input
+                type="checkbox"
+                checked={valores.includes(v)}
+                onChange={(e) => onChange(e.target.checked ? [...valores, v] : valores.filter((x) => x !== v))}
+              />
+              {l}
+            </label>
+          ))}
+        </fieldset>
+      </details>
+    </div>
   );
 }

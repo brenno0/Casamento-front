@@ -127,17 +127,18 @@ export const useExcluirConvidado = () => useMutacao((id: number) => api.del<void
 export interface Filtros {
   lado: Lado | '';
   tipo: Tipo | '';
-  funcao: Funcao | '';
-  rsvp: Rsvp | '';
-  festa: Rsvp | '';
+  /** Vazio = todos; com itens, passa quem tem qualquer um deles. */
+  funcao: Funcao[];
+  rsvp: Rsvp[];
+  festa: Rsvp[];
 }
 
 export function passaFiltros(c: Convidado, f: Filtros): boolean {
   return (
     (!f.lado || c.lado === f.lado) &&
     (!f.tipo || c.tipo === f.tipo) &&
-    (!f.funcao || c.funcao === f.funcao) &&
-    (!f.rsvp || c.rsvp === f.rsvp) &&
-    (!f.festa || (c.festa && c.rsvpFesta === f.festa))
+    (f.funcao.length === 0 || (c.funcao !== null && f.funcao.includes(c.funcao))) &&
+    (f.rsvp.length === 0 || f.rsvp.includes(c.rsvp)) &&
+    (f.festa.length === 0 || (c.festa && f.festa.includes(c.rsvpFesta)))
   );
 }
