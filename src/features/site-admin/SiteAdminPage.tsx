@@ -449,7 +449,12 @@ function Musicas({ s }: { s: SitePainel }) {
       <p className="text-sm text-grafite-suave">
         Envie as músicas em MP3 (até 15 MB cada). O site mostra um player no canto da tela e toca na ordem abaixo. Sem músicas, o player some.
       </p>
-      <FileUpload label="Adicionar música (MP3)" accept="audio/mpeg,.mp3" onEnviado={(a) => criar.mutate({ arquivoId: a.id })} />
+      <FileUpload
+        label="Adicionar músicas (MP3, pode escolher várias)"
+        accept="audio/mpeg,.mp3"
+        multiplo
+        onEnviado={(a) => criar.mutateAsync({ arquivoId: a.id })}
+      />
       <Erro mostrar={criar.isError} texto="Não foi possível adicionar a música. Ela precisa ser MP3." />
       <ol className="space-y-2">
         {s.musicas.map((m, i) => (

@@ -7,35 +7,42 @@ const MENSAGENS: Record<string, string> = {
   TIPO_NAO_SUPORTADO: 'Tipo de arquivo não aceito.',
 };
 
-/** Input de arquivo que envia na hora e devolve o arquivo salvo. */
+/**
+ * Input de arquivo que envia na hora e devolve o arquivo salvo.
+ * `multiplo`: envia um por vez, na ordem escolhida, esperando `onEnviado` de cada um.
+ */
 export function FileUpload({
   label,
   accept = 'application/pdf,image/jpeg,image/png,image/webp',
   onEnviado,
   caminho,
+  multiplo = false,
 }: {
   label: string;
   accept?: string;
-  onEnviado: (arquivo: ArquivoEnviado) => void;
+  onEnviado: (arquivo: ArquivoEnviado) => void | Promise<unknown>;
   caminho?: string;
+  multiplo?: boolean;
 }) {
   const id = useId();
   const [estado, setEstado] = useState<'ocioso' | 'enviando'>('ocioso');
   const [erro, setErro] = useState<string | null>(null);
 
-  async function onChange(file: File | undefined) {
-    if (!file) return;
+  async function onChange(files: File[]) {
+    if (files.length === 0) return;
     setErro(null);
     setEstado('enviando');
-    try {
-      onEnviado(await enviarArquivo(file, caminho));
-    } catch (e) {
-      setErro(
-        e instanceof ApiError ? (MENSAGENS[e.code] ?? 'Não foi possível enviar o arquivo.') : 'Não foi possível enviar o arquivo.',
-      );
-    } finally {
-      setEstado('ocioso');
+    const falhas: string[] = [];
+    for (const file of files) {
+      try {
+        await onEnviado(await enviarArquivo(file, caminho));
+      } catch (e) {
+        const motivo = e instanceof ApiError ? (MENSAGENS[e.code] ?? 'Não foi possível enviar o arquivo.') : 'Não foi possível enviar o arquivo.';
+        falhas.push(files.length > 1 ? `${file.name}: ${motivo}` : motivo);
+      }
     }
+    setErro(falhas.length > 0 ? falhas.join(' ') : null);
+    setEstado('ocioso');
   }
 
   return (
@@ -47,9 +54,10 @@ export function FileUpload({
         id={id}
         type="file"
         accept={accept}
+        multiple={multiplo}
         disabled={estado === 'enviando'}
         onChange={(e) => {
-          void onChange(e.target.files?.[0]);
+          void onChange(Array.from(e.target.files ?? []));
           e.target.value = '';
         }}
         className="mt-1 block w-full text-sm file:mr-3 file:rounded-botao file:border-0 file:bg-pessego-claro file:px-4 file:py-1 file:text-grafite"
