@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { aquarela } from './conteudo';
 
 interface Props {
   inicialNoiva: string;
@@ -53,24 +54,25 @@ export function Navegacao({ inicialNoiva, inicialNoivo, secoes }: Props) {
       aria-label="Seções"
       className={`sticky top-0 z-40 transition-[background-color,border-color] duration-300 ${
         // Sem backdrop-blur: desfocar o que passa por baixo repinta a barra a cada quadro da rolagem.
-        rolou ? 'border-b border-folha bg-linho/95' : 'border-b border-transparent bg-linho'
+        rolou ? 'border-b border-folha bg-linho/95' : 'border-b border-transparent bg-transparent'
       }`}
     >
-      <span data-progresso aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[2px] origin-left scale-x-0 bg-vela" />
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-gutter">
+      <span data-progresso aria-hidden="true" className="absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 bg-ocre/70" />
+      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-6 px-gutter">
         <a href="#topo" aria-label="Voltar ao topo" className="shrink-0 font-display text-2xl text-verde">
           {inicialNoiva}
           <span className="mx-1 font-caslon text-lg text-musgo italic">&amp;</span>
           {inicialNoivo}
         </a>
 
-        <ul className="hidden gap-8 lg:flex">
+        <span aria-hidden="true" className="hidden h-px flex-1 bg-ocre/60 lg:block" />
+        <ul className="hidden gap-9 lg:flex">
           {secoes.map(([id, label]) => (
             <li key={id}>
               <a
                 href={`#${id}`}
                 aria-current={atual === id ? 'true' : undefined}
-                className={`versalete relative py-2 text-[0.75rem] transition-colors after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:bg-verde after:transition-transform after:duration-500 hover:text-verde ${
+                className={`versalete relative py-2 text-[0.8rem] transition-colors after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:bg-verde after:transition-transform after:duration-500 hover:text-verde ${
                   atual === id ? 'text-verde after:scale-x-100' : 'text-verde-suave after:scale-x-0'
                 }`}
               >
@@ -79,6 +81,8 @@ export function Navegacao({ inicialNoiva, inicialNoivo, secoes }: Props) {
             </li>
           ))}
         </ul>
+        <span aria-hidden="true" className="hidden h-px flex-1 bg-ocre/60 lg:block" />
+        <img src={aquarela('aliancas.webp')} alt="" aria-hidden="true" className="hidden h-9 w-auto lg:block" />
 
         <button
           type="button"

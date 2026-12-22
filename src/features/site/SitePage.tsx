@@ -3,7 +3,7 @@ import { Playlist } from './Playlist';
 import { formatDataCurta, formatDataExtenso } from '../../lib/date';
 import { useAnimacoesSite } from './animacoes';
 import { aquarela, IGREJA_AQUARELA } from './conteudo';
-import { Icone, type NomeIcone } from './Icones';
+import { Icone } from './Icones';
 import { MapaLocal } from './MapaLocal';
 import { Navegacao } from './Navegacao';
 import {
@@ -82,8 +82,10 @@ export const SitePage = memo(function SitePage(props: Props) {
       <Hero site={site} saudacao={convite ? (props.site as SiteConvite).grupo : undefined} />
 
       {historia.length > 0 && (
-        <Secao id="historia" titulo="Nossa história" numero={n('historia')} icone="anel" largo>
-          <div className="mb-24 md:mb-32">
+        <Secao id="historia" titulo="Nossa história" numero={n('historia')} largo>
+          <div className="relative mx-auto mb-24 max-w-2xl md:mb-32">
+            <Aquarela arquivo="ramo-lateral.webp" className="pointer-events-none absolute top-1/4 -left-10 hidden w-36 -scale-x-100 sm:block" />
+            <Aquarela arquivo="ramo-lateral.webp" className="pointer-events-none absolute top-1/4 -right-10 hidden w-36 sm:block" />
             <EnvelopeCapa fotoUrl={site.capaUrl} legenda={`${site.casal.nomeNoiva} e ${site.casal.nomeNoivo}`} />
           </div>
           <ol data-linha-do-tempo className="relative space-y-24 pl-8 md:space-y-32 md:pl-14">
@@ -119,17 +121,17 @@ export const SitePage = memo(function SitePage(props: Props) {
         </Secao>
       )}
 
-      <Secao id="locais" titulo="Cerimônia" numero={n('locais')} vinheta="v-cerimonia" largo>
-        <div data-cardapio className="cartao-mesa cardapio mx-auto max-w-2xl px-8 py-14 text-center text-tinta sm:px-16 sm:py-16">
-          <Aquarela arquivo="ramo-canto.webp" className="pointer-events-none absolute -top-12 -left-14 w-44 max-w-none sm:-top-16 sm:-left-20 sm:w-60" />
-          <Aquarela arquivo="ramo-canto.webp" className="pointer-events-none absolute -right-14 -bottom-12 w-44 max-w-none rotate-180 sm:-right-20 sm:-bottom-16 sm:w-60" />
+      <Secao id="locais" titulo="Cerimônia" numero={n('locais')} cantos={['sup-esq', 'inf-esq']} largo>
+        <Aquarela arquivo="aliancas.webp" className="pointer-events-none absolute -top-40 right-0 hidden w-28 md:block" />
+        <div data-cardapio className="cartao-convite mx-auto max-w-2xl px-8 py-12 text-center text-tinta sm:px-16 sm:py-14">
           <div className="relative mx-auto w-24">
             <Aquarela arquivo="lacre.webp" className="block w-full" />
             <p className="absolute inset-0 flex items-center justify-center gap-1 font-display text-lg text-verde">
               {site.casal.nomeNoiva.charAt(0)} <span className="font-caslon text-sm italic">&amp;</span> {site.casal.nomeNoivo.charAt(0)}
             </p>
           </div>
-          <p className="versalete relative mt-5 text-verde-suave">{formatDataExtenso(site.casal.dataCasamento)}</p>
+          <p className="versalete relative mt-5 text-base tracking-[0.22em] text-verde">{formatDataExtenso(site.casal.dataCasamento)}</p>
+          <Coracao className="mt-4" />
           <div className="relative mt-10 space-y-10">
             {cerimonia.map((l, i) => (
               <article key={l.tipo} aria-label={LABEL_LOCAL[l.tipo]}>
@@ -140,20 +142,20 @@ export const SitePage = memo(function SitePage(props: Props) {
                     <span data-filete className="h-px w-16 origin-left bg-folha-escuro" />
                   </p>
                 )}
-                <p className="versalete flex items-center justify-center gap-2 text-musgo">
+                <p className="versalete flex items-center justify-center gap-2 text-verde">
                   <Icone nome="relogio" className="h-4 w-4" />
                   {LABEL_LOCAL[l.tipo]}
                 </p>
                 <p data-contar={Number(l.horario.split(':')[0])} className="mt-3 font-display text-6xl leading-none text-verde tabular-nums">
                   {l.horario.replace(':', 'h')}
                 </p>
-                <h3 className="mt-4 text-2xl">{l.nome}</h3>
+                <h3 className="mt-3 font-caslon text-2xl text-verde-suave italic">{l.nome}</h3>
                 {ehConvite(l) && <DetalhesLocal l={l} />}
               </article>
             ))}
           </div>
           {!convite && (
-            <p className="mt-12 flex items-center justify-center gap-2 text-verde-suave">
+            <p className="mt-8 flex items-center justify-center gap-2 font-caslon text-verde-suave">
               <Icone nome="alfinete" className="h-4 w-4" />
               <a href="#como-chegar" className="underline">
                 Mapa e rotas no fim da página
@@ -163,15 +165,15 @@ export const SitePage = memo(function SitePage(props: Props) {
         </div>
       </Secao>
 
-      <Secao id="dress-code" titulo="Dress code" numero={n('dress-code')} vinheta="v-traje">
-        <p data-linhas className="max-w-[40ch] font-caslon text-2xl leading-relaxed whitespace-pre-line text-verde">
+      <Secao id="dress-code" titulo="Dress code" numero={n('dress-code')} ilustracao="v-traje" cantos={['inf-esq']}>
+        <p data-linhas className="mx-auto max-w-[46ch] font-caslon text-lg leading-relaxed whitespace-pre-line text-tinta">
           {site.dressCode.texto}
         </p>
         {site.dressCode.paleta.length > 0 && (
-          <ul data-paleta aria-label="Paleta sugerida" className="mt-10 flex flex-wrap gap-4">
+          <ul data-paleta aria-label="Paleta sugerida" className="mt-8 flex flex-wrap justify-center gap-4">
             {site.dressCode.paleta.map((cor) => (
               <li key={cor}>
-                <span aria-label={cor} title={cor} className="block h-24 w-16 rounded-card shadow-suave transition-[translate] duration-500 ease-[var(--ease-saida)] hover:-translate-y-3" style={{ backgroundColor: cor }} />
+                <span aria-label={cor} title={cor} className="block h-14 w-14 rounded-full transition-[translate] duration-500 ease-[var(--ease-saida)] hover:-translate-y-2 sm:h-16 sm:w-16" style={{ backgroundColor: cor }} />
               </li>
             ))}
           </ul>
@@ -179,9 +181,9 @@ export const SitePage = memo(function SitePage(props: Props) {
       </Secao>
 
       {convite && (
-        <Secao id="rsvp" titulo="Confirmar presença" numero={n('rsvp')} icone="envelope">
+        <Secao id="rsvp" titulo="Confirmar presença" numero={n('rsvp')}>
           {convite && (
-            <div data-reveal className="cartao-mesa mb-12 max-w-sm px-8 py-7 text-center">
+            <div data-reveal className="cartao-convite mx-auto mb-12 max-w-sm px-8 py-7 text-center">
               <p className="versalete text-musgo">Lugar reservado para</p>
               <p className="mt-2 font-caslon text-2xl text-verde">{(props.site as SiteConvite).grupo.nome}</p>
             </div>
@@ -191,29 +193,33 @@ export const SitePage = memo(function SitePage(props: Props) {
       )}
 
       {site.listasPresentes.length > 0 && (
-        <Secao id="presentes" titulo="Lista de presentes" numero={n('presentes')} vinheta="v-presentes">
-          <ul data-cascata className="flex flex-wrap gap-3">
-            {site.listasPresentes.map((l, i) => (
-              <li key={l.url}>
-                <a href={l.url} target="_blank" rel="noreferrer noopener" className={i === 0 ? 'botao px-6' : 'botao-contorno px-6'}>
-                  {l.titulo}
-                </a>
-              </li>
-            ))}
-          </ul>
+        <Secao id="presentes" titulo="Lista de presentes" numero={n('presentes')} cantos={['sup-dir']} largo>
+          <div className="flex flex-col items-center justify-center gap-10 md:flex-row md:gap-20">
+            <Aquarela arquivo="v-presentes.webp" className="h-48 w-auto sm:h-56" />
+            <ul data-cascata className="flex flex-col items-center gap-3">
+              {site.listasPresentes.map((l) => (
+                <li key={l.url}>
+                  <a href={l.url} target="_blank" rel="noreferrer noopener" className="botao-pilula">
+                    {l.titulo}
+                    <Icone nome="externo" className="h-4 w-4" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
         </Secao>
       )}
 
       {galeria.length > 0 && <Galeria fotos={galeria} numero={n('galeria')} />}
 
       {convite && (
-        <Secao id="mural" titulo="Mural de recados" numero={n('mural')} icone="pena">
+        <Secao id="mural" titulo="Mural de recados" numero={n('mural')}>
           {slots.mural ?? <p className="text-verde-suave">O mural de recados abre em breve.</p>}
         </Secao>
       )}
 
 {site.faq.length > 0 && (
-      <Secao id="faq" titulo="Dúvidas" numero={n('faq')} vinheta="v-duvidas" espelhado>
+      <Secao id="faq" titulo="Dúvidas" numero={n('faq')} cantos={['sup-dir']}>
         <div data-cascata className="border-t border-folha-escuro">
           {site.faq.map((f) => (
             <details key={f.id} className="group border-b border-folha-escuro">
@@ -233,7 +239,7 @@ export const SitePage = memo(function SitePage(props: Props) {
 
       <ComoChegar locais={site.comoChegar} numero={n('como-chegar')} />
 
-      <footer data-rodape className="borda-rasgada textura-papel-clara relative overflow-x-clip bg-papel pt-24 text-center">
+      <footer data-rodape className="relative overflow-x-clip pt-24 text-center">
         <div className="relative mx-auto max-w-3xl px-gutter">
           <Aquarela arquivo="arco-folhas.webp" className="mx-auto block w-full" />
           <div className="-mt-[24%]">
@@ -262,8 +268,6 @@ function dataCapitulo(data: string): string {
   return mes ? `${MESES[Number(mes[2]) - 1]} de ${mes[1]}` : formatDataCurta(data);
 }
 
-const TONS = { linho: 'textura-papel bg-linho', papel: 'textura-papel-clara bg-papel' } as const;
-
 /** Recortes das fotos: arco e oval, nunca retângulo. */
 const MOLDURAS = ['rounded-t-full', 'rounded-[50%]'];
 
@@ -274,40 +278,46 @@ function Aquarela({ arquivo, className }: { arquivo: string; className: string }
 
 const ROMANOS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
 
+/** Filete dourado com um coração no meio, como nos convites impressos. */
+function Coracao({ className = '' }: { className?: string }) {
+  return (
+    <p aria-hidden="true" className={`flex items-center justify-center gap-3 text-ocre ${className}`}>
+      <span data-filete className="h-px w-16 origin-right bg-ocre/60 sm:w-24" />
+      <Icone nome="coracao" className="h-4 w-4 fill-current" />
+      <span data-filete className="h-px w-16 origin-left bg-ocre/60 sm:w-24" />
+    </p>
+  );
+}
+
+/** Ramos de folhas nos cantos da seção. */
+export type Canto = 'sup-esq' | 'sup-dir' | 'inf-esq' | 'inf-dir';
+const RAMOS: Record<Canto, string> = {
+  'sup-esq': 'ramo-horizontal.webp|-top-2 -left-6 w-40 -scale-x-100 sm:w-56',
+  'sup-dir': 'ramo-horizontal.webp|-top-2 -right-6 w-40 sm:w-56',
+  'inf-esq': 'ramo-lateral.webp|-bottom-6 -left-4 w-24 sm:w-36',
+  'inf-dir': 'ramo-lateral.webp|-right-4 -bottom-6 w-24 -scale-x-100 sm:w-36',
+};
+
 function Secao({
   id,
   titulo,
-  numero,
-  icone,
-  vinheta,
+  ilustracao,
+  cantos = [],
   largo = false,
-  espelhado = false,
   children,
 }: {
   id: string;
   titulo: string;
   numero?: string;
-  icone?: NomeIcone;
-  /** Aquarela da seção (arquivo sem extensão); toma o lugar do ícone. */
-  vinheta?: string;
+  /** Aquarela grande à esquerda do conteúdo (arquivo sem extensão). */
+  ilustracao?: string;
+  cantos?: Canto[];
   largo?: boolean;
-  /** Título à direita e conteúdo à esquerda, para quebrar o ritmo entre seções vizinhas. */
-  espelhado?: boolean;
   children: ReactNode;
 }) {
-  // Só dois papéis, alternados na ordem das seções: vizinhas nunca têm o mesmo tom.
-  const tom = ROMANOS.indexOf(numero ?? '') % 2 === 1 ? 'papel' : 'linho';
-  const titulo_ = (
-    <div className="relative">
-      <Aquarela arquivo={tom === 'linho' ? 'mancha-verde.webp' : 'mancha-ocre.webp'} className="pointer-events-none absolute -top-12 -left-8 w-64 max-w-none opacity-55 sm:w-80" />
-      {(numero || icone) && (
-        <p data-reveal aria-hidden="true" className="versalete relative mb-5 flex items-center gap-3 text-musgo">
-          {numero}
-          <span className="h-px w-10 bg-current opacity-60" />
-          {icone && !vinheta && <Icone nome={icone} className="h-5 w-5" />}
-        </p>
-      )}
-      <h2 id={`${id}-titulo`} aria-label={titulo} data-titulo className="relative text-4xl sm:text-5xl">
+  const cabecalho = (
+    <div className="text-center">
+      <h2 id={`${id}-titulo`} aria-label={titulo} data-titulo className="text-4xl text-verde sm:text-5xl">
         {titulo.split(' ').map((palavra, i) => (
           <span key={i}>
             {i > 0 && ' '}
@@ -319,28 +329,27 @@ function Secao({
           </span>
         ))}
       </h2>
-    </div>
-  );
-  const h2 = (
-    <div className={largo ? 'flex items-end justify-between gap-6' : ''}>
-      {titulo_}
-      {vinheta && <Aquarela arquivo={`${vinheta}.webp`} className={largo ? 'h-28 w-auto sm:h-40' : 'mt-10 h-32 w-auto lg:h-44'} />}
+      <Coracao className="mt-4" />
     </div>
   );
   return (
-    <section id={id} aria-labelledby={`${id}-titulo`} className={`borda-rasgada relative scroll-mt-14 overflow-x-clip px-gutter py-24 md:py-section ${TONS[tom]}`}>
-      {tom === 'linho' && <Aquarela arquivo="divisor.webp" className="mx-auto -mt-10 mb-14 block w-48 md:-mt-16 md:mb-20 md:w-64" />}
-      {largo ? (
-        <div className="mx-auto max-w-6xl">
-          {h2}
-          <div className="mt-14 md:mt-20">{children}</div>
+    <section id={id} aria-labelledby={`${id}-titulo`} className="relative scroll-mt-20 overflow-x-clip px-gutter py-20 md:py-28">
+      {cantos.map((c) => {
+        const [arquivo, pos] = RAMOS[c].split('|');
+        return <Aquarela key={c} arquivo={arquivo!} className={`pointer-events-none absolute hidden max-w-none md:block ${pos}`} />;
+      })}
+      {ilustracao ? (
+        <div className="relative mx-auto grid max-w-6xl items-center gap-10 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-16">
+          <Aquarela arquivo={`${ilustracao}.webp`} className="mx-auto h-56 w-auto sm:h-72 md:h-80" />
+          <div className="text-center">
+            {cabecalho}
+            <div className="mt-8">{children}</div>
+          </div>
         </div>
       ) : (
-        <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-12 lg:gap-16">
-          <div className={`lg:col-span-4 ${espelhado ? 'lg:order-last' : ''}`}>
-            <div className="lg:sticky lg:top-28">{h2}</div>
-          </div>
-          <div className="min-w-0 lg:col-span-8">{children}</div>
+        <div className={`relative mx-auto ${largo ? 'max-w-6xl' : 'max-w-3xl'}`}>
+          {cabecalho}
+          <div className="mt-12 md:mt-16">{children}</div>
         </div>
       )}
     </section>
@@ -350,44 +359,51 @@ function Secao({
 function Hero({ site, saudacao }: { site: SitePublico | SiteConvite; saudacao?: { nome: string; mensagem: string | null } }) {
   const linha = '-mx-[0.2em] -mt-[0.15em] -mb-[0.5em] block overflow-hidden px-[0.2em] pt-[0.3em] pb-[0.7em] md:inline-block escrita';
   return (
-    <header data-hero className="overflow-hidden px-gutter">
-      <div className="relative mx-auto flex h-[80svh] max-w-7xl items-center justify-center">
-        <div aria-hidden="true" className="aquarela absolute inset-0 opacity-70">
-          <img
-            data-hero-igreja
-            src={IGREJA_AQUARELA}
-            alt=""
-            width={1600}
-            height={907}
-            fetchPriority="high"
-            className="aquarela-regioes block h-full w-full object-cover md:object-contain"
-          />
-        </div>
-        <div data-hero-nomes className="nomes-sobre-aquarela relative mb-[8svh] flex flex-col items-center text-center">
-          <h1 className="font-nomes text-[clamp(2.5rem,10vw,4.5rem)] leading-[1.15]">
-            <span data-hero-escrita className={linha}>
-              <span className="block">{site.casal.nomeNoiva}</span>
-            </span>{' '}
-            <span data-hero-escrita className={linha}>
-              <span className="block">
-                <span className="font-caslon text-[0.55em] text-verde italic">&amp;</span> {site.casal.nomeNoivo}
-              </span>
+    <header data-hero className="relative -mt-20 overflow-hidden px-gutter pt-28">
+      <Aquarela arquivo="ramo-alto.webp" className="pointer-events-none absolute top-14 left-0 w-20 max-w-none sm:top-0 sm:w-52 lg:w-64" />
+      <Aquarela arquivo="ramo-baixo.webp" className="pointer-events-none absolute right-0 bottom-0 w-32 max-w-none sm:w-48 lg:w-60" />
+      <div data-hero-nomes className="relative mx-auto flex max-w-5xl flex-col items-center text-center">
+        <h1 className="font-nomes text-[clamp(2.75rem,9vw,4.75rem)] leading-[1.15] text-verde">
+          <span data-hero-escrita className={linha}>
+            <span className="block">{site.casal.nomeNoiva}</span>
+          </span>{' '}
+          <span data-hero-escrita className={linha}>
+            <span className="block">
+              <span className="font-nomes text-ocre">&amp;</span> {site.casal.nomeNoivo}
             </span>
-          </h1>
-          <div data-hero-info className="mt-6 flex flex-col items-center">
-            <p className="font-caslon text-xl tracking-[0.16em] text-verde sm:text-2xl">
-              <time dateTime={site.casal.dataCasamento} aria-label={formatDataExtenso(site.casal.dataCasamento)}>
-                {formatDataExtenso(site.casal.dataCasamento).replaceAll(' de ', '.').toUpperCase()}
-              </time>
-            </p>
-            <span aria-hidden="true" className="mt-4 block h-px w-16 bg-ocre/70" />
-            <Contagem dataCasamento={site.casal.dataCasamento} horario={site.locais.find((l) => l.tipo === 'cerimonia')?.horario} />
-          </div>
+          </span>
+        </h1>
+        <div data-hero-info className="mt-4 flex flex-col items-center">
+          <p className="flex items-center gap-3 font-caslon text-lg tracking-[0.18em] whitespace-nowrap text-verde sm:gap-8 sm:text-2xl sm:tracking-[0.3em]">
+            <span aria-hidden="true" className="h-px w-8 bg-ocre/60 sm:w-28" />
+            <time dateTime={site.casal.dataCasamento} aria-label={formatDataExtenso(site.casal.dataCasamento)}>
+              {formatDataExtenso(site.casal.dataCasamento).replaceAll(' de ', '. ').toUpperCase()}
+            </time>
+            <span aria-hidden="true" className="h-px w-8 bg-ocre/60 sm:w-28" />
+          </p>
+          <Contagem dataCasamento={site.casal.dataCasamento} horario={site.locais.find((l) => l.tipo === 'cerimonia')?.horario} />
         </div>
       </div>
+      <div aria-hidden="true" className="aquarela relative mx-auto -mt-[3%] max-w-4xl">
+        <img
+          data-hero-igreja
+          src={IGREJA_AQUARELA}
+          alt=""
+          width={1600}
+          height={907}
+          fetchPriority="high"
+          className="aquarela-regioes block w-full mix-blend-multiply saturate-[0.7] sepia-[0.2]"
+        />
+      </div>
+      <a href="#historia" aria-label="Rolar para o conteúdo" className="relative mx-auto -mt-6 flex w-8 flex-col items-center pb-6 text-verde-suave">
+        <span aria-hidden="true" className="h-6 w-px bg-current" />
+        <svg aria-hidden="true" viewBox="0 0 24 12" className="h-3 w-6" fill="none" stroke="currentColor" strokeWidth={1.25}>
+          <path d="m3 2 9 8 9-8" />
+        </svg>
+      </a>
 
       {saudacao && (
-        <div data-hero-saudacao className="cartao-mesa mx-auto mt-10 max-w-xl px-8 py-10 text-center sm:px-12">
+        <div data-hero-saudacao className="cartao-convite relative mx-auto mb-10 max-w-xl px-8 py-10 text-center sm:px-12">
           <p className="font-caslon text-2xl text-verde sm:text-3xl">Olá, {saudacao.nome}!</p>
           {saudacao.mensagem && <p className="mt-4 font-caslon text-lg whitespace-pre-line text-verde-suave italic">{saudacao.mensagem}</p>}
         </div>
@@ -454,11 +470,11 @@ export const Contagem = memo(function Contagem({ dataCasamento, horario }: { dat
     [t.segundos, 'seg'],
   ];
   return (
-    <div role="timer" aria-label="Contagem regressiva" className="mt-4 flex divide-x divide-folha-escuro">
+    <div role="timer" aria-label="Contagem regressiva" className="mt-8 flex divide-x divide-ocre/60">
       {partes.map(([n, rotulo]) => (
-        <div key={rotulo} className="min-w-16 px-4 sm:px-5">
-          <span className="block font-caslon text-2xl leading-none text-verde">{n}</span>
-          <span className="mt-1.5 block text-xs font-medium tracking-[0.14em] text-verde uppercase">{rotulo}</span>
+        <div key={rotulo} className="min-w-20 px-5 sm:min-w-28 sm:px-6">
+          <span className="block font-caslon text-3xl leading-none text-verde sm:text-4xl">{n}</span>
+          <span className="mt-3 block font-caslon text-xs tracking-[0.2em] text-verde-suave uppercase sm:text-sm">{rotulo}</span>
         </div>
       ))}
     </div>
@@ -500,7 +516,7 @@ function Galeria({ fotos, numero }: { fotos: { id: number; fotoUrl: string; lege
     return () => document.removeEventListener('keydown', onKey);
   }, [aberta]);
   return (
-    <Secao id="galeria" titulo="Galeria" numero={numero} vinheta="v-galeria" largo>
+    <Secao id="galeria" titulo="Galeria" numero={numero} largo>
       <div className="relative -mx-gutter overflow-hidden">
         <ul
           ref={varal}
@@ -558,7 +574,7 @@ function ComoChegar({ locais: todos, numero }: { locais: LocalMapa[]; numero?: s
   if (!local) return null;
   const q = encodeURIComponent(local.endereco);
   return (
-    <Secao id="como-chegar" titulo="Como chegar" numero={numero} vinheta="v-chegar" largo>
+    <Secao id="como-chegar" titulo="Como chegar" numero={numero} cantos={['inf-dir']} largo>
       {locais.length > 1 && (
         <div role="tablist" aria-label="Locais" className="mb-8 flex gap-3">
           {locais.map((l, i) => (

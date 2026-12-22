@@ -8,19 +8,19 @@
 
 @theme {
   /* Paleta */
-  --color-linho: #f7f3ea;
-  --color-linho-escuro: #efe8d8;
-  --color-papel: #fffdf8;
-  --color-tinta: #17241c;
-  --color-verde: #1f3d2e;
-  --color-verde-suave: #4d6255;
-  --color-musgo: #3d6a50;
-  --color-folha: #d3dccf;
+  --color-linho: #f8f0e4;
+  --color-linho-escuro: #efe4d2;
+  --color-papel: #fcf7ee;
+  --color-tinta: #3a3f2b;
+  --color-verde: #3f4630;
+  --color-verde-suave: #5e6249;
+  --color-musgo: #5e6249;
+  --color-folha: #e3d6bd;
   --color-folha-claro: #e3ebdf;
-  --color-folha-escuro: #a9b9a8;
+  --color-folha-escuro: #cdb58a;
   --color-vela: #f0d277;
   --color-vela-claro: #faf0cc;
-  --color-ocre: #c9963f;
+  --color-ocre: #c29b5f;
   --color-terracota: #b8674f;
   --color-erro: #a3352b;
 
@@ -157,12 +157,41 @@
     pointer-events: none;
   }
 
+  /* Cartão do convite: papel claro, filete dourado duplo e cantos recortados. */
+  .cartao-convite {
+    position: relative;
+    background: rgb(from var(--color-papel) r g b / 0.85);
+    border: 1px solid rgb(from var(--color-ocre) r g b / 0.55);
+  }
+  .cartao-convite::after {
+    content: '';
+    position: absolute;
+    inset: 0.45rem;
+    border: 1px solid rgb(from var(--color-ocre) r g b / 0.45);
+    pointer-events: none;
+    /* cantos recortados em quarto de círculo */
+    mask:
+      radial-gradient(circle at 0 0, transparent 0.9rem, black 0.95rem) top left / 51% 51% no-repeat,
+      radial-gradient(circle at 100% 0, transparent 0.9rem, black 0.95rem) top right / 51% 51% no-repeat,
+      radial-gradient(circle at 0 100%, transparent 0.9rem, black 0.95rem) bottom left / 51% 51% no-repeat,
+      radial-gradient(circle at 100% 100%, transparent 0.9rem, black 0.95rem) bottom right / 51% 51% no-repeat;
+  }
+
+  /* Botão em pílula com contorno dourado (links externos do site). */
+  .botao-pilula {
+    @apply inline-flex min-h-14 items-center justify-center gap-3 rounded-full border border-ocre/70 px-9 py-3 font-caslon text-lg text-tinta;
+    transition: background-color 200ms;
+  }
+  .botao-pilula:hover {
+    background-color: rgb(from var(--color-ocre) r g b / 0.1);
+  }
+
   /* Versalete espaçado dos menus impressos. */
   .versalete {
-    font-family: var(--font-sans);
+    font-family: var(--font-caslon);
     font-size: 0.8125rem;
-    font-weight: 600;
-    letter-spacing: 0.16em;
+    font-weight: 400;
+    letter-spacing: 0.18em;
     text-transform: uppercase;
   }
 
@@ -257,14 +286,11 @@
   }
 
   /* Papel de aquarela escaneado, como está no arquivo. A versão clara ganha um véu branco para alternar com a outra. */
-  .textura-papel {
-    background-image: url('/images/aquarela/papel-aquarela.webp');
-    background-size: 1024px;
-  }
-
+  /* Papel de aquarela com manchas de nuvem cinza-esverdeadas por cima. */
+  .textura-papel,
   .textura-papel-clara {
-    background-image: linear-gradient(rgb(255 255 255 / 0.45)), url('/images/aquarela/papel-aquarela.webp');
-    background-size: auto, 1024px;
+    background-image: url('/images/aquarela/nuvens.webp'), url('/images/aquarela/papel-aquarela.webp');
+    background-size: 1600px auto, 1024px;
   }
 
   /* Borda de papel rasgado: a seção sobe sobre a anterior com a sua própria cor, em vez de um corte reto. */
