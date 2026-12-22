@@ -290,7 +290,10 @@ function CartaoGrupo({
               </span>
               {c.festa && c.rsvp === 'vai' && <span className={`selo ${COR_RSVP[c.rsvpFesta]}`}>Festa: {LABEL_RSVP[c.rsvpFesta]}</span>}
               {c.acompanhantePermitido && (
-                <span className="text-xs text-grafite-suave">+1{c.acompanhanteNome ? `: ${c.acompanhanteNome}` : ''}</span>
+                <span className="text-xs text-grafite-suave">
+                  +1{c.acompanhanteNome ? `: ${c.acompanhanteNome}` : ''}
+                  {c.acompanhanteRsvp !== 'sem_resposta' && ` · ${LABEL_RSVP[c.acompanhanteRsvp]}`}
+                </span>
               )}
             </li>
           ))}

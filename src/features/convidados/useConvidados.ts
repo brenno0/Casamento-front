@@ -28,6 +28,7 @@ export interface Convidado {
   email: string | null;
   acompanhantePermitido: boolean;
   acompanhanteNome: string | null;
+  acompanhanteRsvp: Rsvp;
   /** Também convidado para a festa. */
   festa: boolean;
   rsvp: Rsvp;

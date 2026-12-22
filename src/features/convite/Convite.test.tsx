@@ -9,8 +9,8 @@ function rsvpFake(extra: Partial<RsvpGrupo> = {}): RsvpGrupo {
     prazo: '2027-06-17',
     bloqueado: false,
     convidados: [
-      { id: 1, nome: 'Pai', tipo: 'adulto', rsvp: 'sem_resposta', festa: false, rsvpFesta: 'sem_resposta', acompanhantePermitido: false, acompanhanteNome: null },
-      { id: 2, nome: 'Tia', tipo: 'adulto', rsvp: 'sem_resposta', festa: false, rsvpFesta: 'sem_resposta', acompanhantePermitido: true, acompanhanteNome: null },
+      { id: 1, nome: 'Pai', tipo: 'adulto', rsvp: 'sem_resposta', festa: false, rsvpFesta: 'sem_resposta', acompanhantePermitido: false, acompanhanteNome: null, acompanhanteRsvp: 'sem_resposta' },
+      { id: 2, nome: 'Tia', tipo: 'adulto', rsvp: 'sem_resposta', festa: false, rsvpFesta: 'sem_resposta', acompanhantePermitido: true, acompanhanteNome: null, acompanhanteRsvp: 'sem_resposta' },
     ],
     ...extra,
   };
@@ -72,6 +72,8 @@ describe('convite', () => {
     const tia = within(form).getByRole('group', { name: 'Tia' });
     expect(within(tia).queryByLabelText(/acompanhante/)).not.toBeInTheDocument();
     fireEvent.click(within(tia).getByLabelText('Vou'));
+    expect(confirmar).toBeDisabled();
+    fireEvent.click(within(tia).getByLabelText('Vai'));
     fireEvent.change(within(tia).getByLabelText(/acompanhante/), { target: { value: ' Beto ' } });
     fireEvent.click(confirmar);
 
@@ -80,7 +82,7 @@ describe('convite', () => {
     expect(JSON.parse(String(put![1]!.body))).toEqual({
       respostas: [
         { convidadoId: 1, rsvp: 'nao_vai' },
-        { convidadoId: 2, rsvp: 'vai', acompanhanteNome: 'Beto' },
+        { convidadoId: 2, rsvp: 'vai', acompanhanteRsvp: 'vai', acompanhanteNome: 'Beto' },
       ],
     });
   });
@@ -121,6 +123,7 @@ describe('convite', () => {
     const form = await screen.findByRole('form', { name: 'Confirmar presença' });
     fireEvent.click(within(within(form).getByRole('group', { name: 'Pai' })).getByLabelText('Vou'));
     fireEvent.click(within(within(form).getByRole('group', { name: 'Tia' })).getByLabelText('Vou'));
+    fireEvent.click(within(within(form).getByRole('group', { name: 'Tia' })).getByLabelText('Não vai'));
     fireEvent.click(within(form).getByRole('button', { name: 'Confirmar' }));
     expect(await within(form).findByRole('alert')).toHaveTextContent('O prazo para confirmar presença terminou.');
   });

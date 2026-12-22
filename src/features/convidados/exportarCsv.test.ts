@@ -12,6 +12,7 @@ const base: Convidado = {
   email: null,
   acompanhantePermitido: true,
   acompanhanteNome: 'Beto',
+  acompanhanteRsvp: 'vai',
   festa: true,
   rsvp: 'vai',
   rsvpFesta: 'nao_vai',
