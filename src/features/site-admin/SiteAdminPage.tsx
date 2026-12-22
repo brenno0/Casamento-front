@@ -555,19 +555,9 @@ function Galeria({ s }: { s: SitePainel }) {
   const criar = useCriarItem('galeria');
   const excluir = useExcluirItem('galeria');
   const atualizar = useAtualizarItem('galeria');
-  const config = useAtualizarConfig();
   const ids = s.galeria.map((g) => g.id);
   return (
     <div className="space-y-4">
-      <label className="flex items-center gap-2">
-        <input
-          type="checkbox"
-          checked={s.config.mostrarGaleria}
-          disabled={config.isPending}
-          onChange={(e) => config.mutate({ mostrarGaleria: e.target.checked })}
-        />
-        Mostrar a galeria no site
-      </label>
       <FileUpload label="Adicionar foto à galeria" accept="image/jpeg,image/png,image/webp" onEnviado={(a) => criar.mutate({ arquivoId: a.id })} />
       <Erro mostrar={criar.isError} texto="Não foi possível adicionar a foto." />
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
