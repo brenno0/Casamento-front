@@ -411,8 +411,22 @@ export function useAnimacoesSite(ref: RefObject<HTMLElement | null>, deps: unkno
     const recalcular = () => ScrollTrigger.refresh();
     window.addEventListener('load', recalcular);
     void document.fonts?.ready.then(recalcular);
+    // RSVP e mural chegam da API depois: sem isto o pin da galeria fica onde a página era mais curta.
+    let altura = raiz.scrollHeight;
+    let espera: number | undefined;
+    const observador = new ResizeObserver(() => {
+      window.clearTimeout(espera);
+      espera = window.setTimeout(() => {
+        if (raiz.scrollHeight === altura) return;
+        altura = raiz.scrollHeight;
+        recalcular();
+      }, 150);
+    });
+    observador.observe(raiz);
 
     return () => {
+      observador.disconnect();
+      window.clearTimeout(espera);
       window.removeEventListener('load', recalcular);
       animes.forEach((a) => a.revert());
       mm.revert();
