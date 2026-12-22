@@ -31,6 +31,7 @@ export const GRUPOS_MODULOS: GrupoModulos[] = [
     modulos: [
       { slug: 'convidados', label: 'Convidados', icone: 'convidados' },
       { slug: 'mural', label: 'Mural', icone: 'mural' },
+      { slug: 'album', label: 'Álbum', icone: 'album' },
       { slug: 'site', label: 'Site', icone: 'site' },
     ],
   },
