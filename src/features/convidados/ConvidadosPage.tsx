@@ -77,6 +77,9 @@ export function ConvidadosPage({ acoesGrupo }: { acoesGrupo?: AcoesGrupo } = {})
           >
             Exportar CSV
           </button>
+          <a href="/modelo-convidados.xlsx" download className="acao-secundaria">
+            Baixar modelo de planilha
+          </a>
           <button type="button" onClick={() => setModal({ tipo: 'importar' })} className="acao-secundaria">
             Importar planilha
           </button>
