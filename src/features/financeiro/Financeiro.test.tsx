@@ -19,10 +19,12 @@ const DASH: Dashboard = {
   ],
   fornecedoresSemContrato: [{ id: 5, nome: 'Foto Lux' }],
   proximosVencimentos: [
-    { id: 7, contratoId: 1, vencimento: '2027-02-15', valorCentavos: 50000, status: 'pendente', pagoEm: null, comprovanteArquivoId: null, atrasada: false, contratoDescricao: 'Buffet completo', categoriaNome: 'Buffet' },
+    { id: 7, contratoId: 1, vencimento: '2027-02-15', valorCentavos: 50000, status: 'pendente', pagoEm: null, comprovanteArquivoId: null,
+    pagadorId: null, atrasada: false, contratoDescricao: 'Buffet completo', categoriaNome: 'Buffet' },
   ],
   atrasadas: [
-    { id: 6, contratoId: 1, vencimento: '2027-01-31', valorCentavos: 70000, status: 'pendente', pagoEm: null, comprovanteArquivoId: null, atrasada: true, contratoDescricao: 'Buffet completo', categoriaNome: 'Buffet' },
+    { id: 6, contratoId: 1, vencimento: '2027-01-31', valorCentavos: 70000, status: 'pendente', pagoEm: null, comprovanteArquivoId: null,
+    pagadorId: null, atrasada: true, contratoDescricao: 'Buffet completo', categoriaNome: 'Buffet' },
   ],
 };
 
@@ -35,11 +37,13 @@ function contratoFake(): Contrato {
     fornecedorNome: null,
     descricao: 'Buffet completo',
     valorContratadoCentavos: 100000,
+    pagadorId: null,
     pagoCentavos: 0,
     parceladoCentavos: 40000,
     viagemId: null,
     parcelas: [
-      { id: 6, contratoId: 1, vencimento: '2027-03-01', valorCentavos: 40000, status: 'pendente', pagoEm: null, comprovanteArquivoId: null, atrasada: false },
+      { id: 6, contratoId: 1, vencimento: '2027-03-01', valorCentavos: 40000, status: 'pendente', pagoEm: null, comprovanteArquivoId: null,
+    pagadorId: null, atrasada: false },
     ],
   };
 }
@@ -52,6 +56,7 @@ function api(opts: { falharDash?: boolean } = {}) {
     if (path === '/painel/financeiro/categorias' && method === 'POST') return erro(409, 'CATEGORIA_DUPLICADA');
     if (path === '/painel/financeiro/contratos' && method === 'GET') return json([estado.contrato]);
     if (path === '/painel/fornecedores') return json([]);
+    if (path === '/painel/financeiro/pagadores') return json([{ id: 2, nome: 'Mãe dela' }]);
     if (path === '/painel/financeiro/parcelas/6/pagar' && method === 'POST') {
       const { pagoEm } = body as { pagoEm: string };
       estado.contrato = {
@@ -172,5 +177,27 @@ describe('Financeiro', () => {
     fireEvent.change(within(form).getByLabelText('Valor (R$)'), { target: { value: '5000' } });
     fireEvent.click(within(form).getByRole('button', { name: 'Salvar parcela' }));
     expect(await within(form).findByRole('alert')).toHaveTextContent('PARCELAS_EXCEDEM_CONTRATO');
+  });
+
+  it('filtra as parcelas por quem paga, juntando pessoas', async () => {
+    const contrato = contratoFake();
+    contrato.parcelas.push({ ...contrato.parcelas[0]!, id: 8, vencimento: '2027-04-01', valorCentavos: 30000, pagadorId: 2 });
+    mockFetch({
+      logado: true,
+      rotas: (r) => (r.path === '/painel/financeiro/contratos' ? json([contrato]) : api()(r)),
+    });
+    renderRoute('/painel/financeiro');
+    fireEvent.click(await screen.findByRole('tab', { name: 'Contratos e parcelas' }));
+    const cartao = await screen.findByRole('article', { name: 'Contrato Buffet completo' });
+    await within(cartao).findByText('01/04/2027');
+
+    const maeDela = await screen.findByRole('button', { name: /Mãe dela/ });
+    expect(maeDela).toHaveTextContent('R$ 300,00 a pagar');
+    fireEvent.click(maeDela);
+    expect(within(cartao).queryByText('01/03/2027')).not.toBeInTheDocument();
+    expect(within(cartao).getByText('01/04/2027')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /^Nós/ }));
+    expect(within(cartao).getByText('01/03/2027')).toBeInTheDocument();
   });
 });

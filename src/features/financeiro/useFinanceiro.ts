@@ -15,6 +15,8 @@ export interface Parcela {
   status: 'pendente' | 'pago';
   pagoEm: string | null;
   comprovanteArquivoId: number | null;
+  /** Quem paga; `null` = o casal. */
+  pagadorId: number | null;
   atrasada: boolean;
 }
 
@@ -31,11 +33,18 @@ export interface Contrato {
   fornecedorNome: string | null;
   descricao: string;
   valorContratadoCentavos: number;
+  /** Pagador padrão das parcelas novas; `null` = o casal. */
+  pagadorId: number | null;
   pagoCentavos: number;
   parceladoCentavos: number;
   parcelas: Parcela[];
   /** Espelho de reserva de viagem: edita pela viagem. */
   viagemId: number | null;
+}
+
+export interface Pagador {
+  id: number;
+  nome: string;
 }
 
 export interface Reserva {
@@ -69,6 +78,7 @@ export const FINANCEIRO_QUERY_KEY = ['painel', 'financeiro'] as const;
 export const DASHBOARD_QUERY_KEY = [...FINANCEIRO_QUERY_KEY, 'dashboard'] as const;
 export const CATEGORIAS_QUERY_KEY = [...FINANCEIRO_QUERY_KEY, 'categorias'] as const;
 export const CONTRATOS_QUERY_KEY = [...FINANCEIRO_QUERY_KEY, 'contratos'] as const;
+export const PAGADORES_QUERY_KEY = [...FINANCEIRO_QUERY_KEY, 'pagadores'] as const;
 
 export const useDashboard = () =>
   useQuery({ queryKey: DASHBOARD_QUERY_KEY, queryFn: () => api.get<Dashboard>('/painel/financeiro/dashboard') });
@@ -76,6 +86,9 @@ export const useCategorias = () =>
   useQuery({ queryKey: CATEGORIAS_QUERY_KEY, queryFn: () => api.get<Categoria[]>('/painel/financeiro/categorias') });
 export const useContratos = () =>
   useQuery({ queryKey: CONTRATOS_QUERY_KEY, queryFn: () => api.get<Contrato[]>('/painel/financeiro/contratos') });
+
+export const usePagadores = () =>
+  useQuery({ queryKey: PAGADORES_QUERY_KEY, queryFn: () => api.get<Pagador[]>('/painel/financeiro/pagadores') });
 
 function useMutacao<V, R>(fn: (vars: V) => Promise<R>) {
   const queryClient = useQueryClient();
@@ -108,6 +121,7 @@ export interface NovoContrato {
   descricao: string;
   valorContratadoCentavos: number;
   fornecedorId?: number | null;
+  pagadorId?: number | null;
   /** Já pago: vira uma parcela paga. */
   entrada?: { valorCentavos: number; pagoEm: string };
   /** O que falta, dividido em parcelas mensais. */
@@ -129,11 +143,11 @@ export const useExcluirReserva = () => useMutacao((id: number) => api.del<Reserv
 
 export const useAtualizarContrato = () =>
   useMutacao(
-    ({ id, ...dados }: { id: number; categoriaId?: number; descricao?: string; valorContratadoCentavos?: number; fornecedorId?: number | null }) =>
+    ({ id, ...dados }: { id: number; categoriaId?: number; descricao?: string; valorContratadoCentavos?: number; fornecedorId?: number | null; pagadorId?: number | null }) =>
       api.put<Contrato>(`/painel/financeiro/contratos/${id}`, dados),
   );
 export const useEditarParcela = () =>
-  useMutacao(({ id, ...dados }: { id: number; vencimento?: string; valorCentavos?: number }) =>
+  useMutacao(({ id, ...dados }: { id: number; vencimento?: string; valorCentavos?: number; pagadorId?: number | null }) =>
     api.put<Contrato>(`/painel/financeiro/parcelas/${id}`, dados),
   );
 
@@ -153,3 +167,9 @@ export const useDesfazerPagamento = () =>
   useMutacao((id: number) => api.post<Contrato>(`/painel/financeiro/parcelas/${id}/desfazer-pagamento`));
 export const useExcluirParcela = () =>
   useMutacao((id: number) => api.del<Contrato>(`/painel/financeiro/parcelas/${id}`));
+
+export const useCriarPagador = () =>
+  useMutacao((nome: string) => api.post<Pagador[]>('/painel/financeiro/pagadores', { nome }));
+export const useRenomearPagador = () =>
+  useMutacao(({ id, nome }: Pagador) => api.put<Pagador[]>(`/painel/financeiro/pagadores/${id}`, { nome }));
+export const useExcluirPagador = () => useMutacao((id: number) => api.del<Pagador[]>(`/painel/financeiro/pagadores/${id}`));

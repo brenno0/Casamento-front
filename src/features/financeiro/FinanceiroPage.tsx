@@ -21,6 +21,7 @@ import {
   useExcluirContrato,
   useExcluirParcela,
   useGerarParcelas,
+  usePagadores,
   usePagarParcela,
   type Categoria,
   type Contrato,
@@ -29,6 +30,8 @@ import {
   type ParcelaResumo,
 } from './useFinanceiro';
 import { Esqueleto } from '../painel/Esqueleto';
+import { passaFiltro, type FiltroPagador } from './pagadores';
+import { QuemPaga, SelectPagador } from './QuemPaga';
 import { Reservas } from './Reservas';
 import { Vazio } from '../painel/Vazio';
 
@@ -370,6 +373,8 @@ function LinhaCategoria({ c }: { c: Categoria }) {
 function Contratos() {
   const contratos = useContratos();
   const categorias = useCategorias();
+  const pagadores = usePagadores();
+  const [filtro, setFiltro] = useState<FiltroPagador>([]);
   if (!contratos.data || !categorias.data) {
     return (
       <Carregando
@@ -379,12 +384,15 @@ function Contratos() {
       />
     );
   }
+  const visiveis = contratos.data.filter((c) => filtro.length === 0 || c.parcelas.some((p) => passaFiltro(filtro, p.pagadorId)));
   return (
     <div className="space-y-6">
+      <QuemPaga contratos={contratos.data} pagadores={pagadores.data ?? []} filtro={filtro} onFiltro={setFiltro} />
       <NovoContrato categorias={categorias.data} />
       {contratos.data.length === 0 && <Vazio>Nenhum contrato ainda.</Vazio>}
-      {contratos.data.map((c) => (
-        <CartaoContrato key={c.id} c={c} />
+      {contratos.data.length > 0 && visiveis.length === 0 && <Vazio>Nenhuma parcela para quem está selecionado.</Vazio>}
+      {visiveis.map((c) => (
+        <CartaoContrato key={c.id} c={c} filtro={filtro} />
       ))}
     </div>
   );
@@ -395,6 +403,8 @@ function NovoContrato({ categorias }: { categorias: Categoria[] }) {
   const fornecedores = useFornecedores();
   const [categoriaId, setCategoriaId] = useState(categorias[0]?.id ?? 0);
   const [fornecedorId, setFornecedorId] = useState<number | null>(null);
+  const [pagadorId, setPagadorId] = useState<number | null>(null);
+  const pagadores = usePagadores();
   const [descricao, setDescricao] = useState('');
   const [valor, setValor] = useState('');
   const centavos = parseCentavos(valor);
@@ -404,7 +414,7 @@ function NovoContrato({ categorias }: { categorias: Categoria[] }) {
     event.preventDefault();
     if (!valido) return;
     criar.mutate(
-      { categoriaId, fornecedorId, descricao: descricao.trim(), valorContratadoCentavos: centavos! },
+      { categoriaId, fornecedorId, pagadorId, descricao: descricao.trim(), valorContratadoCentavos: centavos! },
       {
         onSuccess: () => {
           setDescricao('');
@@ -416,7 +426,7 @@ function NovoContrato({ categorias }: { categorias: Categoria[] }) {
   }
 
   return (
-    <form onSubmit={onSubmit} aria-label="Novo contrato" className="grid gap-3 cartao-painel sm:grid-cols-5">
+    <form onSubmit={onSubmit} aria-label="Novo contrato" className="grid gap-3 cartao-painel sm:grid-cols-3 lg:grid-cols-6">
       <label className="block sm:col-span-2">
         <span className="rotulo">Descrição</span>
         <input maxLength={140} value={descricao} onChange={(e) => setDescricao(e.target.value)} className={inputClass} />
@@ -450,7 +460,11 @@ function NovoContrato({ categorias }: { categorias: Categoria[] }) {
         <span className="rotulo">Valor contratado (R$)</span>
         <input inputMode="decimal" value={valor} onChange={(e) => setValor(e.target.value)} className={inputClass} />
       </label>
-      <div className="sm:col-span-5">
+      <label className="block">
+        <span className="rotulo">Quem paga</span>
+        <SelectPagador pagadores={pagadores.data ?? []} valor={pagadorId} onMudar={setPagadorId} rotulo="Quem paga" />
+      </label>
+      <div className="sm:col-span-3 lg:col-span-6">
         <button type="submit" disabled={!valido || criar.isPending} className="acao">
           Adicionar contrato
         </button>
@@ -464,7 +478,7 @@ function NovoContrato({ categorias }: { categorias: Categoria[] }) {
   );
 }
 
-export function CartaoContrato({ c }: { c: Contrato }) {
+export function CartaoContrato({ c, filtro = [] }: { c: Contrato; filtro?: FiltroPagador }) {
   const gerar = useGerarParcelas();
   const excluir = useExcluirContrato();
   const [editando, setEditando] = useState(false);
@@ -508,9 +522,11 @@ export function CartaoContrato({ c }: { c: Contrato }) {
       {editando && <EditarContrato c={c} onFechar={() => setEditando(false)} />}
 
       <ul className="mt-3 divide-y divide-linha">
-        {c.parcelas.map((p) => (
-          <LinhaParcela key={p.id} p={p} />
-        ))}
+        {c.parcelas
+          .filter((p) => passaFiltro(filtro, p.pagadorId))
+          .map((p) => (
+            <LinhaParcela key={p.id} p={p} />
+          ))}
       </ul>
 
       {restante > 0 && (
@@ -546,10 +562,12 @@ function EditarContrato({ c, onFechar }: { c: Contrato; onFechar: () => void }) 
   const salvar = useAtualizarContrato();
   const categorias = useCategorias();
   const fornecedores = useFornecedores();
+  const pagadores = usePagadores();
   const [d, setD] = useState({
     descricao: c.descricao,
     categoriaId: c.categoriaId,
     fornecedorId: c.fornecedorId,
+    pagadorId: c.pagadorId,
     valor: centavosParaInput(c.valorContratadoCentavos),
   });
   const centavos = parseCentavos(d.valor);
@@ -559,7 +577,14 @@ function EditarContrato({ c, onFechar }: { c: Contrato; onFechar: () => void }) 
     event.preventDefault();
     if (!valido) return;
     salvar.mutate(
-      { id: c.id, descricao: d.descricao.trim(), categoriaId: d.categoriaId, fornecedorId: d.fornecedorId, valorContratadoCentavos: centavos! },
+      {
+        id: c.id,
+        descricao: d.descricao.trim(),
+        categoriaId: d.categoriaId,
+        fornecedorId: d.fornecedorId,
+        pagadorId: d.pagadorId,
+        valorContratadoCentavos: centavos!,
+      },
       { onSuccess: onFechar },
     );
   }
@@ -599,6 +624,11 @@ function EditarContrato({ c, onFechar }: { c: Contrato; onFechar: () => void }) 
           ))}
         </select>
       </label>
+      <label className="block sm:col-span-2">
+        <span className="rotulo">Quem paga</span>
+        <SelectPagador pagadores={pagadores.data ?? []} valor={d.pagadorId} onMudar={(pagadorId) => setD({ ...d, pagadorId })} rotulo="Quem paga" />
+        <span className="mt-1 block text-xs text-grafite-suave">Vale para as parcelas novas e as que seguiam o padrão antigo.</span>
+      </label>
       {salvar.isError && (
         <p role="alert" className="text-sm text-erro sm:col-span-2">
           {salvar.error instanceof ApiError ? salvar.error.message : 'Não foi possível salvar o contrato.'}
@@ -618,6 +648,7 @@ function EditarContrato({ c, onFechar }: { c: Contrato; onFechar: () => void }) 
 
 function LinhaParcela({ p }: { p: Parcela }) {
   const editar = useEditarParcela();
+  const pagadores = usePagadores().data ?? [];
   const [editando, setEditando] = useState(false);
   const [edicao, setEdicao] = useState({ vencimento: p.vencimento, valor: centavosParaInput(p.valorCentavos) });
   const pagar = usePagarParcela();
@@ -641,6 +672,15 @@ function LinhaParcela({ p }: { p: Parcela }) {
           <span className="selo selo-ponto bg-erro/10 text-erro">Atrasada</span>
         ) : (
           <span className="selo bg-nevoa-escuro text-grafite-suave">Pendente</span>
+        )}
+        {pagadores.length > 0 && (
+          <SelectPagador
+            pagadores={pagadores}
+            valor={p.pagadorId}
+            onMudar={(pagadorId) => editar.mutate({ id: p.id, pagadorId })}
+            rotulo="Quem paga esta parcela"
+            className="rounded-botao border border-linha bg-transparent px-2 py-0.5 text-sm"
+          />
         )}
         {p.comprovanteArquivoId && (
           <a href={urlArquivo(p.comprovanteArquivoId)} target="_blank" rel="noreferrer" className="acao-link text-sm">
