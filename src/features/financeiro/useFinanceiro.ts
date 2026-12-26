@@ -173,3 +173,8 @@ export const useCriarPagador = () =>
 export const useRenomearPagador = () =>
   useMutacao(({ id, nome }: Pagador) => api.put<Pagador[]>(`/painel/financeiro/pagadores/${id}`, { nome }));
 export const useExcluirPagador = () => useMutacao((id: number) => api.del<Pagador[]>(`/painel/financeiro/pagadores/${id}`));
+export const useDividirParcela = () =>
+  useMutacao(
+    ({ id, ...dados }: { id: number; partes: { pagadorId: number | null; valorCentavos: number }[]; todasPendentes: boolean }) =>
+      api.post<Contrato>(`/painel/financeiro/parcelas/${id}/dividir`, dados),
+  );

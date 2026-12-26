@@ -218,4 +218,27 @@ describe('Financeiro', () => {
       expect(fetchMock.mock.calls.some(([u, i]) => String(u).endsWith('/painel/financeiro/pagadores') && i?.method === 'POST')).toBe(true),
     );
   });
+
+  it('divide uma parcela meio a meio entre nós e outra pessoa', async () => {
+    const fetchMock = mockFetch({
+      logado: true,
+      rotas: (r) => (r.path === '/painel/financeiro/parcelas/6/dividir' ? json(contratoFake()) : api()(r)),
+    });
+    renderRoute('/painel/financeiro');
+    fireEvent.click(await screen.findByRole('tab', { name: 'Contratos e parcelas' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Dividir' }));
+    const form = screen.getByRole('form', { name: 'Dividir parcela' });
+    expect(within(form).getByLabelText('Valor da pessoa 1')).toHaveValue('200,00');
+    fireEvent.click(within(form).getByRole('button', { name: 'Dividir' }));
+    await waitFor(() => {
+      const post = fetchMock.mock.calls.find(([u]) => String(u).endsWith('/parcelas/6/dividir'));
+      expect(JSON.parse(String(post?.[1]?.body))).toEqual({
+        partes: [
+          { pagadorId: null, valorCentavos: 20000 },
+          { pagadorId: 2, valorCentavos: 20000 },
+        ],
+        todasPendentes: false,
+      });
+    });
+  });
 });

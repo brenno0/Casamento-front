@@ -31,6 +31,7 @@ import {
 } from './useFinanceiro';
 import { Esqueleto } from '../painel/Esqueleto';
 import { passaFiltro, type FiltroPagador } from './pagadores';
+import { DividirParcela } from './DividirParcela';
 import { Pessoas, QuemPaga, SelectPagador } from './QuemPaga';
 import { Reservas } from './Reservas';
 import { Vazio } from '../painel/Vazio';
@@ -533,7 +534,7 @@ export function CartaoContrato({ c, filtro = [] }: { c: Contrato; filtro?: Filtr
         {c.parcelas
           .filter((p) => passaFiltro(filtro, p.pagadorId))
           .map((p) => (
-            <LinhaParcela key={p.id} p={p} />
+            <LinhaParcela key={p.id} p={p} outrasPendentes={c.parcelas.filter((o) => o.id !== p.id && o.status === 'pendente').length} />
           ))}
       </ul>
 
@@ -654,9 +655,10 @@ function EditarContrato({ c, onFechar }: { c: Contrato; onFechar: () => void }) 
   );
 }
 
-function LinhaParcela({ p }: { p: Parcela }) {
+function LinhaParcela({ p, outrasPendentes }: { p: Parcela; outrasPendentes: number }) {
   const editar = useEditarParcela();
   const pagadores = usePagadores().data ?? [];
+  const [dividindo, setDividindo] = useState(false);
   const [editando, setEditando] = useState(false);
   const [edicao, setEdicao] = useState({ vencimento: p.vencimento, valor: centavosParaInput(p.valorCentavos) });
   const pagar = usePagarParcela();
@@ -707,10 +709,16 @@ function LinhaParcela({ p }: { p: Parcela }) {
         <button type="button" aria-label="Editar parcela" aria-expanded={editando} onClick={() => setEditando(!editando)} className="text-sm acao-link text-grafite-suave">
           Editar
         </button>
+        {pagadores.length > 0 && (
+          <button type="button" aria-expanded={dividindo} onClick={() => setDividindo(!dividindo)} className="text-sm acao-link text-grafite-suave">
+            Dividir
+          </button>
+        )}
         <button type="button" aria-label="Excluir parcela" onClick={() => excluir.mutate(p.id)} className="text-sm acao-link text-grafite-suave">
           Excluir
         </button>
       </div>
+      {dividindo && <DividirParcela p={p} pagadores={pagadores} outrasPendentes={outrasPendentes} onFechar={() => setDividindo(false)} />}
       {editando && (
         <form
           aria-label="Editar parcela"
