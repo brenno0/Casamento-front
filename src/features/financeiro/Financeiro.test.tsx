@@ -241,4 +241,24 @@ describe('Financeiro', () => {
       });
     });
   });
+
+  it('filtra por situação e marca só o contrato pago', async () => {
+    const pago = { ...contratoFake(), id: 2, descricao: 'Fotógrafo', valorContratadoCentavos: 50000, pagoCentavos: 50000, parcelas: [] };
+    const parcial = { ...contratoFake(), id: 3, descricao: 'DJ', pagoCentavos: 10000, parcelas: [] };
+    mockFetch({
+      logado: true,
+      rotas: (r) => (r.path === '/painel/financeiro/contratos' ? json([contratoFake(), pago, parcial]) : api()(r)),
+    });
+    renderRoute('/painel/financeiro');
+    fireEvent.click(await screen.findByRole('tab', { name: 'Contratos e parcelas' }));
+    const cartaoPago = await screen.findByRole('article', { name: 'Contrato Fotógrafo' });
+    expect(within(cartaoPago).getByText('Pago')).toBeInTheDocument();
+    expect(within(screen.getByRole('article', { name: 'Contrato DJ' })).queryByText('Pago')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Parcialmente pago (1)' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Não pago (1)' }));
+    expect(screen.queryByRole('article', { name: 'Contrato Fotógrafo' })).not.toBeInTheDocument();
+    expect(screen.getByRole('article', { name: 'Contrato DJ' })).toBeInTheDocument();
+    expect(screen.getByRole('article', { name: 'Contrato Buffet completo' })).toBeInTheDocument();
+  });
 });

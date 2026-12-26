@@ -23,6 +23,9 @@ import {
   useGerarParcelas,
   usePagadores,
   usePagarParcela,
+  situacaoContrato,
+  SITUACOES,
+  type Situacao,
   type Categoria,
   type Contrato,
   type Dashboard,
@@ -384,6 +387,7 @@ function Contratos({ onAdicionarPessoa }: { onAdicionarPessoa: () => void }) {
   const categorias = useCategorias();
   const pagadores = usePagadores();
   const [filtro, setFiltro] = useState<FiltroPagador>([]);
+  const [situacoes, setSituacoes] = useState<Situacao[]>([]);
   if (!contratos.data || !categorias.data) {
     return (
       <Carregando
@@ -393,16 +397,50 @@ function Contratos({ onAdicionarPessoa }: { onAdicionarPessoa: () => void }) {
       />
     );
   }
-  const visiveis = contratos.data.filter((c) => filtro.length === 0 || c.parcelas.some((p) => passaFiltro(filtro, p.pagadorId)));
+  const visiveis = contratos.data.filter(
+    (c) =>
+      (filtro.length === 0 || c.parcelas.some((p) => passaFiltro(filtro, p.pagadorId))) &&
+      (situacoes.length === 0 || situacoes.includes(situacaoContrato(c))),
+  );
   return (
     <div className="space-y-6">
       <QuemPaga contratos={contratos.data} pagadores={pagadores.data ?? []} filtro={filtro} onFiltro={setFiltro} onAdicionarPessoa={onAdicionarPessoa} />
       <NovoContrato categorias={categorias.data} />
+      {contratos.data.length > 0 && <FiltroSituacao contratos={contratos.data} valor={situacoes} onMudar={setSituacoes} />}
       {contratos.data.length === 0 && <Vazio>Nenhum contrato ainda.</Vazio>}
-      {contratos.data.length > 0 && visiveis.length === 0 && <Vazio>Nenhuma parcela para quem está selecionado.</Vazio>}
+      {contratos.data.length > 0 && visiveis.length === 0 && <Vazio>Nenhum contrato com esse filtro.</Vazio>}
       {visiveis.map((c) => (
         <CartaoContrato key={c.id} c={c} filtro={filtro} />
       ))}
+    </div>
+  );
+}
+
+/** Pago, parcialmente pago e não pago; dá para marcar mais de um. Nada marcado = todos. */
+function FiltroSituacao({ contratos, valor, onMudar }: { contratos: Contrato[]; valor: Situacao[]; onMudar: (v: Situacao[]) => void }) {
+  return (
+    <div role="group" aria-label="Filtrar por situação" className="flex flex-wrap items-center gap-2">
+      <span className="text-sm text-grafite-suave">Mostrar:</span>
+      {SITUACOES.map(([s, rotulo]) => {
+        const ativo = valor.includes(s);
+        const total = contratos.filter((c) => situacaoContrato(c) === s).length;
+        return (
+          <button
+            key={s}
+            type="button"
+            aria-pressed={ativo}
+            onClick={() => onMudar(ativo ? valor.filter((x) => x !== s) : [...valor, s])}
+            className={`rounded-full border px-3 py-1 text-sm transition-colors ${ativo ? 'border-grafite bg-grafite text-white' : 'border-linha hover:bg-nevoa'}`}
+          >
+            {rotulo} ({total})
+          </button>
+        );
+      })}
+      {valor.length > 0 && (
+        <button type="button" onClick={() => onMudar([])} className="acao-link text-sm">
+          Todos
+        </button>
+      )}
     </div>
   );
 }
@@ -506,7 +544,10 @@ export function CartaoContrato({ c, filtro = [] }: { c: Contrato; filtro?: Filtr
     <article aria-label={`Contrato ${c.descricao}`} className="cartao-painel">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h2 className="text-xl">{c.descricao}</h2>
+          <h2 className="flex flex-wrap items-center gap-2 text-xl">
+            {c.descricao}
+            {situacaoContrato(c) === 'pago' && <span className="selo bg-rose-claro text-sm text-rose-fundo">Pago</span>}
+          </h2>
           <p className="text-sm text-grafite-suave">
             {c.categoriaNome}
             {c.fornecedorNome ? ` · ${c.fornecedorNome}` : ''}

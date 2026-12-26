@@ -178,3 +178,15 @@ export const useDividirParcela = () =>
     ({ id, ...dados }: { id: number; partes: { pagadorId: number | null; valorCentavos: number }[]; todasPendentes: boolean }) =>
       api.post<Contrato>(`/painel/financeiro/parcelas/${id}/dividir`, dados),
   );
+
+export const SITUACOES = [
+  ['pago', 'Pago'],
+  ['parcial', 'Parcialmente pago'],
+  ['nao_pago', 'Não pago'],
+] as const;
+export type Situacao = (typeof SITUACOES)[number][0];
+
+export function situacaoContrato(c: Contrato): Situacao {
+  if (c.pagoCentavos === 0) return 'nao_pago';
+  return c.pagoCentavos >= c.valorContratadoCentavos ? 'pago' : 'parcial';
+}
