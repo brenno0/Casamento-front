@@ -35,6 +35,10 @@ export const GRUPOS_MODULOS: GrupoModulos[] = [
       { slug: 'site', label: 'Site', icone: 'site' },
     ],
   },
+  {
+    titulo: 'Vida a dois',
+    modulos: [{ slug: 'metas', label: 'Metas', icone: 'metas' }],
+  },
 ];
 
 export const MODULOS_PAINEL: ModuloPainel[] = GRUPOS_MODULOS.flatMap((g) => g.modulos);

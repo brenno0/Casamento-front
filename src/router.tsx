@@ -34,6 +34,7 @@ export const routes: RouteObject[] = [
           { path: 'financeiro', lazy: pagina(() => import('./features/financeiro/FinanceiroPage'), 'FinanceiroPage') },
           { path: 'convidados', lazy: pagina(() => import('./features/convidados/ConvidadosPage'), 'ConvidadosPage') },
           { path: 'site', lazy: pagina(() => import('./features/site-admin/SiteAdminPage'), 'SiteAdminPage') },
+          { path: 'metas', lazy: pagina(() => import('./features/metas/MetasPage'), 'MetasPage') },
           { path: 'album', lazy: pagina(() => import('./features/album/AlbumAdminPage'), 'AlbumAdminPage') },
           { path: 'mural', lazy: pagina(() => import('./features/mural/MuralAdminPage'), 'MuralAdminPage') },
           { path: 'viagens', lazy: pagina(() => import('./features/viagens/ViagensPage'), 'ViagensPage') },
