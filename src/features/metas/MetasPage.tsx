@@ -5,7 +5,8 @@ import { centavosParaInput, formatarCentavos, parseCentavos } from '../../lib/di
 import { BotaoSegurar } from '../painel/BotaoSegurar';
 import { Esqueleto } from '../painel/Esqueleto';
 import { Vazio } from '../painel/Vazio';
-import { montarEstrategias } from './estrategias';
+import { aporteNecessario, mesAlvo, mesesAte, montarEstrategias, projetarSaldo } from './estrategias';
+import { GraficoSaldo } from './GraficoSaldo';
 
 export interface Modelo {
   nome: string;
@@ -22,6 +23,8 @@ export interface Meta {
   mensalCentavos: number;
   jurosAnualBp: number;
   prazoMeses: number;
+  rendimentoAnualBp: number;
+  dataAlvo: string | null;
   modelos: Modelo[];
   concluida: boolean;
 }
@@ -51,6 +54,8 @@ export function MetasPage() {
       <p className="mt-2 text-grafite-suave">
         O que vocês querem conquistar juntos. Digam quanto cabe por mês e vejam os caminhos para chegar lá.
       </p>
+
+      {metas.length > 0 && <Resumo metas={metas} />}
 
       <NovaMeta onCriar={(d) => criar.mutateAsync(d)} enviando={criar.isPending} />
       {criar.isError && (
@@ -84,6 +89,42 @@ export function MetasPage() {
         ))}
       </ul>
     </section>
+  );
+}
+
+function Resumo({ metas }: { metas: Meta[] }) {
+  const abertas = metas.filter((m) => !m.concluida);
+  const guardado = abertas.reduce((t, m) => t + Math.min(m.guardadoCentavos, m.valorCentavos), 0);
+  const total = abertas.reduce((t, m) => t + m.valorCentavos, 0);
+  const conquistadas = metas.length - abertas.length;
+  return (
+    <div className="cartao-painel mt-6">
+      <p className="text-sm text-grafite-suave">Vocês já têm</p>
+      <p className="mt-1 text-3xl text-grafite tabular-nums">
+        {formatarCentavos(guardado)} <span className="text-base text-grafite-suave">de {formatarCentavos(total)}</span>
+      </p>
+      <BarraProgresso valor={guardado} total={total} rotulo="Progresso geral das metas" />
+      <p className="mt-2 text-sm text-grafite-suave">
+        {abertas.length} {abertas.length === 1 ? 'meta em andamento' : 'metas em andamento'}
+        {conquistadas > 0 && ` · ${conquistadas} ${conquistadas === 1 ? 'conquistada' : 'conquistadas'}`}
+      </p>
+    </div>
+  );
+}
+
+function BarraProgresso({ valor, total, rotulo }: { valor: number; total: number; rotulo: string }) {
+  const pct = total > 0 ? Math.min(100, (valor / total) * 100) : 0;
+  return (
+    <div
+      role="progressbar"
+      aria-label={rotulo}
+      aria-valuenow={Math.round(pct)}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      className="mt-3 h-2 overflow-hidden rounded-full bg-grafite/10"
+    >
+      <div className="h-full bg-grafite" style={{ width: `${pct}%` }} />
+    </div>
   );
 }
 
@@ -174,16 +215,7 @@ function CartaoMeta({
           <CampoDinheiro rotulo="Valor (R$)" valor={m.valorCentavos} onSalvar={(c) => onSalvar({ valorCentavos: c })} />
           <CampoDinheiro rotulo="Já guardado (R$)" valor={m.guardadoCentavos} onSalvar={(c) => onSalvar({ guardadoCentavos: c })} />
         </div>
-        <div
-          role="progressbar"
-          aria-label={`Progresso de ${m.titulo}`}
-          aria-valuenow={Math.round(progresso * 100)}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          className="mt-3 h-2 overflow-hidden rounded-full bg-grafite/10"
-        >
-          <div className="h-full bg-grafite" style={{ width: `${progresso * 100}%` }} />
-        </div>
+        <BarraProgresso valor={m.guardadoCentavos} total={m.valorCentavos} rotulo={`Progresso de ${m.titulo}`} />
         <p className="mt-1 text-sm text-grafite-suave">{Math.round(progresso * 100)}% guardado</p>
       </div>
 
@@ -258,31 +290,58 @@ function Modelos({ modelos, onSalvar }: { modelos: Modelo[]; onSalvar: (modelos:
   );
 }
 
+function CampoPercentual({ rotulo, bp, onSalvar }: { rotulo: string; bp: number; onSalvar: (bp: number) => void }) {
+  return (
+    <label className="block">
+      <span className="rotulo">{rotulo}</span>
+      <input
+        defaultValue={String(bp / 100).replace('.', ',')}
+        inputMode="decimal"
+        onBlur={(e) => {
+          const novo = Math.round(Number(e.target.value.replace(',', '.') || '0') * 100);
+          if (Number.isFinite(novo) && novo >= 0 && novo !== bp) onSalvar(novo);
+        }}
+        className="entrada"
+      />
+    </label>
+  );
+}
+
+const mesLongo = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' });
+
 function Plano({ meta: m, onSalvar }: { meta: Meta; onSalvar: (d: Campos) => void }) {
-  const estrategias = montarEstrategias({
-    restanteCentavos: m.valorCentavos - m.guardadoCentavos,
-    mensalCentavos: m.mensalCentavos,
-    jurosAnualBp: m.jurosAnualBp,
-    prazoMeses: m.prazoMeses,
-  });
+  const hoje = new Date();
+  const estrategias = montarEstrategias(m);
+  const meses = m.dataAlvo ? mesesAte(m.dataAlvo, hoje) : 0;
+  const aporte = meses > 0 ? aporteNecessario(m.valorCentavos, m.guardadoCentavos, m.rendimentoAnualBp, meses) : 0;
+  const vista = estrategias[0];
+  // Gráfico: até a data alvo com o aporte necessário; sem data, o guardar à vista com o que cabe por mês.
+  const [aporteGrafico, mesesGrafico] = meses > 0 ? [aporte, meses] : vista ? [m.mensalCentavos, vista.meses] : [0, 0];
+  const saldos = projetarSaldo(m.guardadoCentavos, aporteGrafico, m.rendimentoAnualBp, Math.min(mesesGrafico, 120));
 
   return (
     <div className="rounded-xl bg-grafite/5 p-4">
       <h3 className="rotulo">Como chegar lá</h3>
       <div className="mt-2 grid gap-3 sm:grid-cols-3">
-        <CampoDinheiro rotulo="Cabe por mês (R$)" valor={m.mensalCentavos} onSalvar={(c) => onSalvar({ mensalCentavos: c })} />
         <label className="block">
-          <span className="rotulo">Juros ao ano (%)</span>
+          <span className="rotulo">Quero até</span>
           <input
-            defaultValue={String(m.jurosAnualBp / 100).replace('.', ',')}
-            inputMode="decimal"
-            onBlur={(e) => {
-              const bp = Math.round(Number(e.target.value.replace(',', '.') || '0') * 100);
-              if (Number.isFinite(bp) && bp >= 0 && bp !== m.jurosAnualBp) onSalvar({ jurosAnualBp: bp });
-            }}
+            type="month"
+            defaultValue={m.dataAlvo ?? ''}
+            onBlur={(e) => (e.target.value || null) !== m.dataAlvo && onSalvar({ dataAlvo: e.target.value || null })}
             className="entrada"
           />
         </label>
+        <CampoPercentual rotulo="Guardado rende ao ano (%)" bp={m.rendimentoAnualBp} onSalvar={(bp) => onSalvar({ rendimentoAnualBp: bp })} />
+        <CampoDinheiro rotulo="Cabe por mês (R$)" valor={m.mensalCentavos} onSalvar={(c) => onSalvar({ mensalCentavos: c })} />
+      </div>
+
+      {m.dataAlvo && <AteData meta={m} meses={meses} aporte={aporte} />}
+      {saldos.length > 1 && <GraficoSaldo saldos={saldos} meta={m.valorCentavos} hoje={hoje} titulo={`Saldo projetado de ${m.titulo}`} />}
+
+      <h3 className="rotulo mt-5">Se for financiar</h3>
+      <div className="mt-2 grid gap-3 sm:grid-cols-3">
+        <CampoPercentual rotulo="Juros do financiamento ao ano (%)" bp={m.jurosAnualBp} onSalvar={(bp) => onSalvar({ jurosAnualBp: bp })} />
         <label className="block">
           <span className="rotulo">Parcelas (meses)</span>
           <input
@@ -317,6 +376,27 @@ function Plano({ meta: m, onSalvar }: { meta: Meta; onSalvar: (d: Campos) => voi
           ))}
         </ul>
       )}
+    </div>
+  );
+}
+
+function AteData({ meta: m, meses, aporte }: { meta: Meta; meses: number; aporte: number }) {
+  const quando = mesLongo.format(mesAlvo(m.dataAlvo ?? ''));
+  if (meses <= 0) return <p className="mt-3 text-sm text-erro">Essa data já passou. Escolham um mês daqui pra frente.</p>;
+  if (aporte === 0) return <p className="mt-3 text-sm text-grafite">O que já têm guardado chega lá sozinho até {quando}.</p>;
+  const rendimento = Math.round(m.valorCentavos - m.guardadoCentavos - aporte * meses);
+  const cabe = m.mensalCentavos === 0 || aporte <= m.mensalCentavos;
+  return (
+    <div className="mt-4 rounded-lg bg-white/70 p-4">
+      <p className="text-sm text-grafite-suave">Para chegar até {quando}</p>
+      <p className="mt-1 text-2xl text-grafite tabular-nums">
+        {formatarCentavos(aporte)}
+        <span className="text-base text-grafite-suave"> por mês, durante {meses} {meses === 1 ? 'mês' : 'meses'}</span>
+      </p>
+      <p className="mt-1 text-sm text-grafite-suave">
+        {rendimento > 0 && `O rendimento põe ${formatarCentavos(rendimento)} por vocês. `}
+        {!cabe && `Passa do que cabe por mês (${formatarCentavos(m.mensalCentavos)}): estiquem a data ou aumentem o aporte.`}
+      </p>
     </div>
   );
 }
