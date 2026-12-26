@@ -200,4 +200,22 @@ describe('Financeiro', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Nós/ }));
     expect(within(cartao).getByText('01/03/2027')).toBeInTheDocument();
   });
+
+  it('adicionar pessoa leva para a aba Pessoas e cadastra', async () => {
+    const fetchMock = mockFetch({
+      logado: true,
+      rotas: (r) =>
+        r.path === '/painel/financeiro/pagadores' && r.method === 'POST' ? json([{ id: 2, nome: 'Mãe dela' }, { id: 3, nome: 'Pais Brenno' }]) : api()(r),
+    });
+    renderRoute('/painel/financeiro');
+    fireEvent.click(await screen.findByRole('tab', { name: 'Contratos e parcelas' }));
+    fireEvent.click(await screen.findByRole('button', { name: '+ Adicionar pessoa' }));
+    expect(screen.getByRole('tab', { name: 'Pessoas' })).toHaveAttribute('aria-selected', 'true');
+
+    fireEvent.change(await screen.findByRole('textbox', { name: 'Nova pessoa' }), { target: { value: 'Pais Brenno' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Adicionar pessoa' }));
+    await waitFor(() =>
+      expect(fetchMock.mock.calls.some(([u, i]) => String(u).endsWith('/painel/financeiro/pagadores') && i?.method === 'POST')).toBe(true),
+    );
+  });
 });

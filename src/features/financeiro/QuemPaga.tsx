@@ -20,11 +20,13 @@ export function QuemPaga({
   pagadores,
   filtro,
   onFiltro,
+  onAdicionarPessoa,
 }: {
   contratos: Contrato[];
   pagadores: Pagador[];
   filtro: FiltroPagador;
   onFiltro: (f: FiltroPagador) => void;
+  onAdicionarPessoa: () => void;
 }) {
   const pessoas: { id: number | null; nome: string }[] = [{ id: null, nome: NOME_CASAL }, ...pagadores];
   const alternar = (id: number | null) => onFiltro(filtro.includes(id) ? filtro.filter((x) => x !== id) : [...filtro, id]);
@@ -63,13 +65,22 @@ export function QuemPaga({
             </li>
           );
         })}
+        <li>
+          <button
+            type="button"
+            onClick={onAdicionarPessoa}
+            className="flex h-full min-h-24 w-full items-center justify-center rounded-card border border-dashed border-linha p-3 text-grafite-suave hover:bg-nevoa/60 hover:text-grafite"
+          >
+            + Adicionar pessoa
+          </button>
+        </li>
       </ul>
-      <GerenciarPessoas pagadores={pagadores} />
     </section>
   );
 }
 
-function GerenciarPessoas({ pagadores }: { pagadores: Pagador[] }) {
+/** Aba Pessoas: quem divide as contas com o casal. */
+export function Pessoas({ pagadores }: { pagadores: Pagador[] }) {
   const criar = useCriarPagador();
   const renomear = useRenomearPagador();
   const excluir = useExcluirPagador();
@@ -82,9 +93,24 @@ function GerenciarPessoas({ pagadores }: { pagadores: Pagador[] }) {
   }
 
   return (
-    <details className="mt-4">
-      <summary className="cursor-pointer text-sm text-grafite-suave">Gerenciar pessoas</summary>
-      <ul className="mt-2 space-y-2">
+    <section aria-labelledby="pessoas" className="cartao-painel">
+      <h2 id="pessoas" className="text-2xl">
+        Pessoas
+      </h2>
+      <p className="mt-1 text-sm text-grafite-suave">
+        Quem divide as contas com vocês (ex.: Pais Brenno, Pais Nayane). Depois escolham quem paga cada parcela em Contratos e parcelas.
+      </p>
+      <form onSubmit={onSubmit} aria-label="Cadastrar pessoa" className="mt-4 flex flex-wrap items-end gap-2">
+        <label className="block">
+          <span className="rotulo">Nova pessoa</span>
+          <input value={nome} onChange={(e) => setNome(e.target.value)} maxLength={60} placeholder="Pais Brenno" autoFocus className={inputClass} />
+        </label>
+        <button type="submit" disabled={!nome.trim() || criar.isPending} className="acao">
+          Adicionar pessoa
+        </button>
+      </form>
+      <ul className="mt-4 space-y-2">
+        <li className="flex min-h-10 items-center text-grafite-suave">{NOME_CASAL} (vocês dois, sempre existe)</li>
         {pagadores.map((p) => (
           <li key={p.id} className="flex flex-wrap items-center gap-2">
             <input
@@ -100,22 +126,13 @@ function GerenciarPessoas({ pagadores }: { pagadores: Pagador[] }) {
           </li>
         ))}
       </ul>
-      <form onSubmit={onSubmit} aria-label="Nova pessoa" className="mt-3 flex flex-wrap items-end gap-2">
-        <label className="block">
-          <span className="rotulo">Nova pessoa</span>
-          <input value={nome} onChange={(e) => setNome(e.target.value)} maxLength={60} placeholder="Mãe do noivo" className={inputClass} />
-        </label>
-        <button type="submit" disabled={!nome.trim() || criar.isPending} className="acao-secundaria">
-          Adicionar
-        </button>
-      </form>
-      <p className="mt-2 text-xs text-grafite-suave">Ao excluir uma pessoa, as parcelas dela voltam para {NOME_CASAL}.</p>
+      <p className="mt-3 text-xs text-grafite-suave">Ao excluir uma pessoa, as parcelas dela voltam para {NOME_CASAL}.</p>
       {(criar.isError || renomear.isError || excluir.isError) && (
         <p role="alert" className="mt-2 text-sm text-erro">
           Não foi possível salvar a pessoa.
         </p>
       )}
-    </details>
+    </section>
   );
 }
 

@@ -31,11 +31,11 @@ import {
 } from './useFinanceiro';
 import { Esqueleto } from '../painel/Esqueleto';
 import { passaFiltro, type FiltroPagador } from './pagadores';
-import { QuemPaga, SelectPagador } from './QuemPaga';
+import { Pessoas, QuemPaga, SelectPagador } from './QuemPaga';
 import { Reservas } from './Reservas';
 import { Vazio } from '../painel/Vazio';
 
-type Aba = 'resumo' | 'categorias' | 'contratos';
+type Aba = 'resumo' | 'categorias' | 'contratos' | 'pessoas';
 
 export function FinanceiroPage() {
   const [aba, setAba] = useState<Aba>('resumo');
@@ -48,6 +48,7 @@ export function FinanceiroPage() {
             ['resumo', 'Resumo'],
             ['categorias', 'Categorias'],
             ['contratos', 'Contratos e parcelas'],
+            ['pessoas', 'Pessoas'],
           ] as const
         ).map(([valor, label]) => (
           <button
@@ -65,7 +66,8 @@ export function FinanceiroPage() {
       <div className="mt-6">
         {aba === 'resumo' && <Resumo />}
         {aba === 'categorias' && <Categorias />}
-        {aba === 'contratos' && <Contratos />}
+        {aba === 'contratos' && <Contratos onAdicionarPessoa={() => setAba('pessoas')} />}
+        {aba === 'pessoas' && <AbaPessoas />}
       </div>
     </section>
   );
@@ -370,7 +372,13 @@ function LinhaCategoria({ c }: { c: Categoria }) {
 
 // ---------- contratos ----------
 
-function Contratos() {
+function AbaPessoas() {
+  const pagadores = usePagadores();
+  if (!pagadores.data) return <Carregando isPending={pagadores.isPending} isError={pagadores.isError} oque="as pessoas" />;
+  return <Pessoas pagadores={pagadores.data} />;
+}
+
+function Contratos({ onAdicionarPessoa }: { onAdicionarPessoa: () => void }) {
   const contratos = useContratos();
   const categorias = useCategorias();
   const pagadores = usePagadores();
@@ -387,7 +395,7 @@ function Contratos() {
   const visiveis = contratos.data.filter((c) => filtro.length === 0 || c.parcelas.some((p) => passaFiltro(filtro, p.pagadorId)));
   return (
     <div className="space-y-6">
-      <QuemPaga contratos={contratos.data} pagadores={pagadores.data ?? []} filtro={filtro} onFiltro={setFiltro} />
+      <QuemPaga contratos={contratos.data} pagadores={pagadores.data ?? []} filtro={filtro} onFiltro={setFiltro} onAdicionarPessoa={onAdicionarPessoa} />
       <NovoContrato categorias={categorias.data} />
       {contratos.data.length === 0 && <Vazio>Nenhum contrato ainda.</Vazio>}
       {contratos.data.length > 0 && visiveis.length === 0 && <Vazio>Nenhuma parcela para quem está selecionado.</Vazio>}
